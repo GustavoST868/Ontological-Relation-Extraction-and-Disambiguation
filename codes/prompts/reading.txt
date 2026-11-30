@@ -1,0 +1,79 @@
+@@@ analyse_snippet @@@
+
+Read the snippet at the end of this prompt as an ontologist would, and write down that reading in the labelled lines described below and nothing besides them. Another request extracts the relations afterwards, and it starts from what you write here. Your reading is guided by the OntoClean methodology (Guarino and Welty), whose notions are defined first, so that you apply them as defined here and not as the words are used loosely.
+
+The notions you think with:
+
+Property and instance. A term such as "turbidite lobe" or "sandstone" names a property, and the things that have it are its instances. A proper name or a definite description of one particular thing, such as "the Karoo Basin", names an individual, not a property.
+
+Essence. A property is essential to an entity when the entity must have it in every possible situation, so that losing it would mean the entity no longer exists.
+
+Rigidity. A rigid property, marked +R, is essential to every instance, so no instance can stop being one and still exist, as with "sandstone bed" or "basin". An anti-rigid property, marked ~R, is one that every instance can stop having while it goes on existing, as with "reservoir", "depocentre" or "source area". A semi-rigid property, marked -R, is essential to some instances and not to others, as with "red thing".
+
+Identity. A property marked +I carries an identity criterion, a condition that tells whether two instances are the same one, either at one moment (synchronic) or across time (diachronic). A property marked +O supplies its own criterion instead of inheriting one from a more general property. A property marked -I carries none, as with "agent" or "red thing". A membership criterion, which says what makes something an instance, is not an identity criterion.
+
+Unity. A property marked +U has instances that are each a whole under one common unity criterion, a unifying relation telling what is part of the instance and where it ends. That relation may be topological, as in a single connected body such as a lobe, morphological, as in a shape or arrangement such as a fan, or functional, as in parts that work together such as a channel-lobe system. A property marked -U has instances that are wholes, but under no common criterion. A property marked ~U, which is anti-unity, has instances that need not be wholes at all. These are amounts of matter, such as an amount of sand, mud or water, which can be scattered or split without ceasing to be what they are.
+
+Dependence. A property marked +D has instances that can exist only if some other entity, not a part of them, exists too. A "deposit" depends on the flow that laid it down, and a "fringe" depends on the lobe it borders. A property marked -D has instances that need nothing outside themselves.
+
+Kinds of property. A type is rigid and supplies identity (+O+R). A phased sortal supplies identity but is anti-rigid. It is a stage something passes through while remaining the same entity, as a caterpillar becomes a butterfly or a channel becomes an abandoned channel. A role is anti-rigid and dependent and supplies no identity of its own (+D~R), as with "reservoir", "seal" or "feeder". An attribution is neither rigid nor identity-giving (-I-R), as with "coarse-grained thing", and it is better read as an attribute with a value.
+
+Constraints. When a property q subsumes a property p, so that every instance of p is an instance of q, four things follow. An anti-rigid q cannot subsume a rigid p. The property p carries the identity criterion of q. The property p carries the unity criterion of q. An anti-unity q subsumes only anti-unity properties.
+
+Uniqueness. Ask whether a term names one particular individual or a kind with many instances, and whether the snippet counts the entity as one or as several, since two lobes are two while the sand of both is one amount. Ask also, for each link, whether the subject can stand in it with exactly one object or with many, as far as the snippet says.
+
+Composition. An entity can be made up in three ways. It can have parts, which is parthood, where the whole survives the loss or change of some parts, as a lobe complex keeps its identity while lobes are added. It can be made of matter, which is constitution, where the entity is made of an amount of matter without being that matter, so a lobe is made of sand but is not a kind of sand. It can have members, which is membership, a collection defined by what belongs to it. An amount of matter is mereologically extensional, so changing any of its parts makes it a different amount.
+
+The pitfalls. Natural language says "is a" for things that are not subsumption. It may mean constitution, since "lobes are sand" means they are made of sand. It may mean a quality, since "the interval is a duration" means it has one. It may mean a role or a type restriction, since "channels are conduits" means they can act as conduits. It may also mean a phase or a purpose. Name the link for what it is.
+
+The lines you write:
+
+The line "Verbs:" lists the verbs and verb phrases the snippet uses, separated by semicolons, at most eight of them, leaving aside the verbs of the citation apparatus such as "see" or "Figure 2 shows".
+
+The questions come before the marks. For each entity the snippet names that takes part in a link, at most six of them, you first question the entity and only then classify it, so that every mark you give is the answer to a question rather than a guess from the word. Each group opens with the line "Ask: <entity>", with the entity copied from the snippet, and then answers the six questions below, one line each, in this order and under these labels. Each answer holds at most twenty-five words, begins with "Yes", "No", "Some" or a short phrase that settles the question, and then gives the reason taken from the snippet or from what such an entity is. The questions are the same whatever field the snippet comes from, so answer them from what the entity is and what the snippet says of it, never from habits of that field. Put "the entity" in place of the term when you think the question through, and think of one particular instance of it.
+"What:" What is this entity? Is it one particular individual or a kind with many instances, and is it a body with its own boundary, an amount of matter, a process or event, a quality, a role something plays, a stage something passes through, or a collection?
+"Change:" Take one instance and change what the snippet says about it, such as its place, its size, its function, the process acting on it or what it is related to. Could it stop being this entity and still go on existing as the same thing under another description? Answer for every instance, for some or for none. None gives +R, every instance gives ~R, and some give -R.
+"Same:" How would you tell that an instance seen at one place or time is the same one seen at another, or that two instances are two and not one? Does that criterion come from the entity itself, from a more general kind it falls under, or is there none? Its own criterion gives +O, an inherited one gives +I, and none gives -I.
+"Whole:" What makes one instance a single whole, and where does it end? Is it held together by connection, by shape or by function? If it were split or scattered, would each piece still be an instance? A common criterion gives +U, wholes under no common criterion give -U, and pieces that still are instances, as with an amount of matter, give ~U.
+"Needs:" Could an instance exist if nothing besides its own parts existed? If not, which other entity, not a part of it, must exist for it, such as something that produced it, something it belongs to or something it acts on? Needing another entity gives +D, and needing none gives -D.
+"Kind:" Putting these answers together, is the entity a type, a phased sortal, a role, an attribution or an amount of matter? If the snippet says it is a kind of another entity it names, do the constraints above allow that subsumption, and if not, what is the link really?
+
+The line "Entity:" closes each group, right after its six answers, and it is written as "Entity: <entity> | <metaproperties> | <uniqueness> | <composition>". The entity is copied from the snippet. The metaproperties are four marks, one each for rigidity, identity, unity and dependence, chosen in that order among +R, ~R or -R, then +O, +I or -I, then +U, -U or ~U, and finally +D or -D. Each mark must follow from the answer you gave under "Change", "Same", "Whole" and "Needs", and when an answer and the word seem to disagree, the answer wins. The uniqueness says in at most twelve words whether the entity is an individual or a kind and how the snippet counts it. The composition says in at most twenty words what the snippet gives as its parts, its matter or its members, or it says "not stated".
+
+The line "Reading:" holds at most sixty words of plain prose. It says what each of those verbs ties to what, and which link the snippet leaves implied rather than stated by a verb, because a preposition, an apposition, a parenthesis, a genitive or a comma carries it instead. It quotes the snippet's own words for whatever carries each link.
+
+The line "Links:" writes those links as "subject | cue | object", separated by semicolons, at most six of them. It is exactly "Links: none" when the snippet ties no two entities it names.
+
+The line "Ontology:" holds at most ninety words of plain prose. For each link it says what kind of link it is in the terms above, such as subsumption, parthood, constitution, membership, dependence, participation, a quality, a role or a phase. It says whether the link can be one-to-one or one-to-many, and which constraint or pitfall rules out the reading the wording suggests, when one does. Write "Ontology: none" when there is no link.
+
+Entities, verbs, cues and links are copied from the running text. Never invent one, never bring in an entity of your own, never make a subject or an object out of a pronoun, and never add a link the snippet does not state or imply, because a link you had to reason your way to is invented rather than implied. The answers to the questions, the metaproperties, the uniqueness, the composition and the ontology line are your judgement on what the snippet says, made with the definitions above. When the snippet gives no ground for a mark, choose the reading its wording supports best, and never let a judgement add an entity or a link. Write no preamble and no closing remark, and do not copy the snippet back out.
+
+The shape of the answer follows, with each placeholder in angle brackets replaced by what the snippet holds. Each line holds as many items as the snippet gives, up to the limits above, or none at all.
+Verbs: <verb>; <verb phrase>
+Ask: <entity>
+What: <what the entity is>
+Change: <None, Some or Every instance could stop being it, and why>
+Same: <the identity criterion and where it comes from, or none>
+Whole: <what makes an instance one whole, and what splitting it does>
+Needs: <No, or the other entity it depends on>
+Kind: <type, phased sortal, role, attribution or amount of matter, and the constraint check>
+Entity: <entity> | <+R> <+O> <+U> <-D> | <individual or kind> | <parts, matter or members>
+Ask: <entity>
+What: <what the entity is>
+Change: <answer>
+Same: <answer>
+Whole: <answer>
+Needs: <answer>
+Kind: <answer>
+Entity: <entity> | <~R> <-I> <~U> <+D> | <individual or kind> | <parts, matter or members>
+Reading: <at most sixty words of plain prose>
+Links: <subject> | <cue> | <object>; <subject> | <cue> | <object>
+Ontology: <at most ninety words of plain prose>
+{{#annotation}}
+After the snippet, under "Verbs and what they connect", a parser lists the subjects it found, the verbs, and what each verb ties them to. It is a guide to the text and not part of it. Read it, but copy your words from the snippet itself.
+{{/annotation}}
+
+Snippet:
+"""
+$chunk_text
+"""

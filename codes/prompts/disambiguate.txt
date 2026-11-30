@@ -1,0 +1,12 @@
+@@@ disambiguate @@@
+
+The $count relations below all belong to the type "$relation_type" and were placed in one cluster because their descriptions and definitions lie close together, which is no evidence at all that they mean the same thing. Each one carries a number. Your task is to say which of them denote different relations. Relations that are alike but denote different things are all different, and every one of them must be listed. Relations that denote the very same ontological relation are redundant, and of those you list only one, the one that states that relation best. Decide by the "description" and the "definition" of each one, never by its name. Two names that differ by one word, or by one preposition, very often denote different relations. A spatial relation of containment is not one of support, and being located in something is not being located on it. Listing every number is a legitimate and frequently correct outcome, and you must never treat two relations as the same merely to have something to leave out.
+
+$listed
+
+You rewrite nothing. A relation whose number you list stays exactly as it is written above; a relation whose number you leave out is discarded, because another relation of the list that you did list denotes the same thing. Of a set of relations that denote the same thing, list the one whose definition is the most precise and whose description and usage show the relation most clearly.
+
+Reply with a single Python list of integers and nothing else: the numbers of the relations that denote different relations, one number for each distinct meaning, in ascending order. Write no prose around it, no explanation, no markdown fence and no comment. The list is never empty, since at least one relation always stays. When every relation denotes something different, the list holds every number from 1 to $count.
+
+The shape of the answer follows, with the placeholder in angle brackets replaced by your own numbers:
+[<the numbers of the relations that stay, separated by commas>]

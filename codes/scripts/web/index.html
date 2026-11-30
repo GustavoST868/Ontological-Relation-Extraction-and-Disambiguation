@@ -1,0 +1,4302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Relation Extraction</title>
+<style>
+  /* Restrained tool styling: one ink-blue accent, borders as the only depth cue, radius by role,
+     sentence-case labels, no blur, glow or decorative motion. */
+  :root{
+    --bg:#f4f4f3; --bg-soft:#ffffff; --bg-sunk:#f8f8f7; --border:#cccccc; --border-soft:#e2e2e2;
+    --text:#111111; --text-muted:#3d3d3d; --text-faint:#666666;
+    --accent:#111111; --accent-hover:#000000; --accent-soft:#ebebeb;
+    --ok:#111111; --warn:#555555; --bad:#a12d2d;
+    --shadow-sm:none; --tree-line:#b3b3b3;
+    --radius-lg:6px; --radius-md:5px; --radius-sm:3px;
+    --serif:Arial,'Liberation Sans',Helvetica,sans-serif;
+    --article:Arial,'Liberation Sans',Helvetica,sans-serif;
+    --sans:Arial,'Liberation Sans',Helvetica,sans-serif;
+    --mono:'SF Mono',ui-monospace,Menlo,Consolas,'Liberation Mono',monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.45}
+  body{min-height:100vh;padding-bottom:40px}
+  code{font-family:var(--mono);font-size:.92em}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  header{position:sticky;top:0;z-index:10;background:var(--bg-soft);border-bottom:1px solid var(--border)}
+  .wrap{padding:0 32px}
+  .header-inner{padding:16px 32px 0}
+  .title-row{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:10px 24px}
+  h1{font-family:var(--serif);font-size:22px;font-weight:600;margin:0;letter-spacing:0}
+  .mini{display:flex;gap:16px;font-size:12.5px;color:var(--text-muted);margin:2px 0 12px;font-variant-numeric:tabular-nums}
+  .mini b{color:var(--text);font-weight:600}
+  .title-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;padding-bottom:10px}
+
+  .segment{display:inline-flex;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;background:var(--bg-soft)}
+  .segment button{border:0;background:transparent;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:500;color:var(--text-muted);cursor:pointer}
+  .segment button+button{border-left:1px solid var(--border)}
+  .segment button:hover{color:var(--text);background:var(--bg-sunk)}
+  .segment button.active{background:var(--accent);color:#fff;font-weight:600}
+
+  /* The main tabs read as navigation, not as another toggle. */
+  #tabs{order:-1;border:0;border-radius:0;background:transparent;overflow:visible;gap:2px;align-self:flex-end;margin-bottom:-10px}
+  #tabs button{padding:8px 12px 10px;font-size:13.5px;border:0;border-bottom:2px solid transparent;background:transparent}
+  #tabs button+button{border-left:0}
+  #tabs button:hover{background:transparent;color:var(--text)}
+  #tabs button.active{background:transparent;color:var(--text);border-bottom-color:var(--accent)}
+
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted)}
+  .pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--text-faint)}
+  .pill.live::before{background:var(--ok)}
+
+  .filters-shell{display:grid;grid-template-rows:1fr;border-top:1px solid var(--border-soft);background:var(--bg-sunk)}
+  header.collapsed .filters-shell{grid-template-rows:0fr;border-top-color:transparent}
+  .filters-inner{min-height:0;overflow:hidden}
+
+  .stats{display:flex;gap:6px 20px;padding:10px 0 0;flex-wrap:wrap;font-size:12.5px;color:var(--text-muted)}
+  .stat{display:flex;gap:5px;align-items:baseline}
+  .stat .num{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+  .stat .label{font-size:12.5px}
+
+  .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 0 12px}
+  input[type=text],input[type=search],select{font:inherit;font-size:13px;padding:6px 9px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-soft);color:var(--text)}
+  input:focus,select:focus{outline:none;border-color:var(--accent)}
+  input:focus-visible,select:focus-visible{outline:2px solid var(--accent-soft);outline-offset:0}
+  .search{flex:1 1 260px;min-width:200px}
+  .filters select{flex:0 1 220px;min-width:0;max-width:100%;text-overflow:ellipsis}
+  /* The totals sit in the stats row while it is open; the title line repeats them only when it is folded. */
+  header:not(.collapsed) .mini span:nth-child(-n+2){display:none}
+
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-soft);font:inherit;font-size:12.5px;font-weight:500;color:var(--text);cursor:pointer;text-decoration:none}
+  .btn:hover:not(:disabled){background:var(--bg-sunk);border-color:#a8a8a8}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover)}
+  .btn.danger{color:var(--bad)}
+  .btn.danger:hover:not(:disabled){border-color:var(--bad)}
+  .btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  main{padding:20px 32px}
+  .card{background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:var(--radius-lg);padding:18px 20px;margin-bottom:16px}
+  .card h3{margin:0 0 6px;font-family:var(--serif);font-size:18px;font-weight:600}
+  .hint{font-size:12.5px;color:var(--text-muted);line-height:1.55}
+  .message{font-size:12.5px;margin-top:10px;min-height:16px;color:var(--text-muted)}
+  .message.err{color:var(--bad)} .message.ok{color:var(--ok)}
+
+  /* Relations are one list with dividers rather than a stack of separate cards. */
+  .relation{background:var(--bg-soft);border:1px solid var(--border-soft);border-top:0}
+  .relation:first-child{border-top:1px solid var(--border-soft);border-radius:var(--radius-lg) var(--radius-lg) 0 0}
+  article.relation:last-of-type{border-radius:0 0 var(--radius-lg) var(--radius-lg)}
+  article.relation:only-of-type{border-radius:var(--radius-lg)}
+  .relation-head{display:flex;gap:14px;align-items:flex-start;padding:14px 20px;cursor:pointer}
+  .relation-head:hover{background:var(--bg-sunk)}
+  .relation.open .relation-head{background:var(--bg-sunk)}
+  .relation-name{font-family:var(--sans);font-size:13px;font-weight:600;color:var(--text)}
+  .relation-meta{font-size:12px;color:var(--text-faint);margin-top:3px;display:flex;gap:12px;flex-wrap:wrap}
+  .relation-desc{font-family:var(--article);font-size:15.5px;color:var(--text);margin-top:4px;line-height:1.55}
+  .triple{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;font-family:var(--article);font-size:14.5px}
+  .triple em{font-style:normal;font-weight:700;color:var(--text)}
+  .relation-body{display:none;padding:4px 20px 18px;border-top:1px solid var(--border-soft)}
+  .relation.open .relation-body{display:block}
+  .field{margin-top:12px}
+  .field h4{margin:0 0 3px;font-size:12px;color:var(--text-faint);font-weight:600}
+  .field p{margin:0;font-family:var(--article);font-size:15.5px;line-height:1.65;text-align:justify;hyphens:auto}
+  .field pre{margin:0;padding:10px 12px;background:var(--bg-sunk);border:1px solid var(--border-soft);border-radius:var(--radius-sm);font-family:var(--mono);font-size:11.5px;white-space:pre-wrap;max-height:280px;overflow:auto}
+
+  .pages{display:flex;gap:4px;justify-content:flex-start;align-items:center;margin:14px 0;flex-wrap:wrap}
+  .pages button{min-width:32px;padding:5px 9px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-soft);font:inherit;font-size:12.5px;cursor:pointer;color:var(--text-muted);font-variant-numeric:tabular-nums}
+  .pages button:hover:not(:disabled){color:var(--text);background:var(--bg-sunk)}
+  .pages button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .pages button:disabled{opacity:.4;cursor:not-allowed}
+
+  .empty-state{padding:40px 4px;color:var(--text-muted)}
+  .empty-state h2{font-family:var(--serif);font-size:19px;font-weight:600;color:var(--text);margin:0 0 6px}
+  .empty-state p{margin:0}
+  .empty-state code{font-family:var(--mono);font-size:12.5px;background:var(--bg-soft);border:1px solid var(--border-soft);padding:1px 5px;border-radius:var(--radius-sm)}
+
+  .terminal{background:#141414;border:1px solid #2b2b2b;border-radius:var(--radius-lg);padding:12px 14px;color:#e2e2e2;font-family:var(--mono);font-size:12.5px}
+  .terminal-bar{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:#9a9a9a;font-size:12px}
+  .terminal-bar .where{flex:1;font-size:11.5px;color:#888888;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .terminal-bar button{border:1px solid #383838;background:#1f1f1f;color:#c8c8c8;font:inherit;font-size:11.5px;padding:3px 9px;border-radius:var(--radius-sm);cursor:pointer}
+  .terminal-bar button:hover{border-color:#5c5c5c;color:#f2f2f2}
+  .run-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px 28px;margin-top:16px}
+  .run-label{display:block;font-size:12.5px;color:var(--text);font-weight:600;margin-bottom:7px}
+  .run-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .run-row select{flex:1 1 190px;min-width:0}
+  .run-cloud{margin-top:10px;font-size:12px}
+  .run-cloud summary{cursor:pointer;color:var(--text-faint)}
+  .run-cloud .run-row{margin-top:6px}
+  .run-cloud input{flex:1 1 190px;min-width:0;font:inherit;font-size:13px;padding:6px 9px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-soft);color:var(--text)}
+  .run-checks{display:flex;flex-direction:column;gap:7px}
+  .run-checks label{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.35;cursor:pointer}
+  .run-checks input{margin:2px 0 0;flex:none;accent-color:var(--accent)}
+  .run-checks .what{display:block;font-size:12px;color:var(--text-faint);margin-top:1px}
+  .stage-row{display:flex;flex-direction:column;gap:4px}
+  .stage-row select{margin-left:24px;font-size:12px;padding:4px 7px;max-width:100%}
+  .stage-row select.own{border-color:var(--accent)}
+  .segment.small button{padding:5px 10px;font-size:12px}
+  .run-launch{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--border-soft)}
+  .run-command{flex:1 1 300px;font-family:var(--mono);font-size:12px;color:var(--text-muted);background:var(--bg-sunk);border:1px solid var(--border-soft);border-radius:var(--radius-sm);padding:7px 10px;overflow-x:auto;white-space:nowrap}
+  .terminal-screen{height:min(62vh,640px);overflow:auto;white-space:pre-wrap;word-break:break-word;line-height:1.5;margin:0;
+                   padding:8px 18px 8px 10px;scrollbar-gutter:stable}
+  .terminal-line{display:flex;align-items:center;gap:8px;margin-top:10px;border-top:1px solid #2b2b2b;padding-top:10px}
+  .terminal-line span{color:#bdbdbd}
+  .terminal-line input{flex:1;background:transparent;border:0;outline:none;color:#efefef;font-family:var(--mono);font-size:12.5px;padding:2px 0}
+  /* The sixteen ANSI foreground colours, tuned to the dark screen: console.py marks errors,
+     warnings and success with 91, 93 and 92, and the shell colours its prompt and ls. */
+  .t-b{font-weight:700} .t-d{opacity:.62}
+  .t-c0{color:#6e6e6e} .t-c1{color:#f07171} .t-c2{color:#7fd18b} .t-c3{color:#e6c26a}
+  .t-c4{color:#6fa8f0} .t-c5{color:#d08ce6} .t-c6{color:#6fd3dc} .t-c7{color:#e2e2e2}
+  .t-c8{color:#9a9a9a} .t-c9{color:#ff8a8a} .t-c10{color:#98e3a3} .t-c11{color:#f5d58a}
+  .t-c12{color:#8dbcff} .t-c13{color:#e2a6f2} .t-c14{color:#8ee6ee} .t-c15{color:#ffffff}
+  .stage-option{display:flex;gap:8px;align-items:center;margin-left:24px;font-size:12px;color:var(--text-faint)}
+  .stage-option select{margin-left:0;flex:1;min-width:0}
+  .run-outdated{margin:12px 0 0;padding:8px 11px;border:1px solid var(--bad);border-radius:var(--radius-sm);
+                font-size:12.5px;color:var(--bad);line-height:1.45}
+  .run-outdated code{font-family:var(--mono);font-size:12px}
+
+  .export-options{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start;margin-top:16px;
+                  padding-top:16px;border-top:1px solid var(--border-soft)}
+  .export-launch{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+  .export-run{cursor:pointer}
+  .export-run td{vertical-align:top}
+  .export-name{font-family:var(--sans);font-size:12.5px;font-weight:600}
+  .export-options-note{font-size:12px;color:var(--text-faint);margin-top:3px;max-width:420px;
+                       line-height:1.45}
+  .tag{display:inline-block;padding:0 6px;border-radius:var(--radius-sm);border:1px solid var(--border-soft);
+       background:var(--bg-sunk);font-size:11.5px;color:var(--text-muted)}
+  .tag.raw{border-style:dashed;border-color:#999;color:var(--text-muted)}
+  .tag.stage-merge_global{border-color:var(--text);color:var(--text)}
+  .tag.stage-align{border-color:var(--accent);color:var(--accent)}
+  .tag.kind-ontological{border-color:var(--text);color:var(--text);font-weight:600}
+  .tag.kind-syntactic{border-style:dashed;border-color:var(--text-muted);color:var(--text-muted)}
+
+  .tree-top{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+
+  /* Detail on demand: what is not needed at a glance sits behind a quiet disclosure. */
+  details.more{margin-top:14px}
+  details.more>summary{cursor:pointer;width:max-content;font-size:12.5px;color:var(--text-muted);list-style:none}
+  details.more>summary::-webkit-details-marker{display:none}
+  details.more>summary::before{content:"\25B8  ";color:var(--text-faint)}
+  details.more[open]>summary::before{content:"\25BE  "}
+  details.more>summary:hover{color:var(--text)}
+  details.more[open]>summary{margin-bottom:10px}
+  #run-card:not(.own-models) .stage-model{display:none}
+  .run-own{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:12.5px;color:var(--text-muted);cursor:pointer}
+  .run-own input{margin:0;accent-color:var(--accent)}
+  .stats .stat.extra{display:none}
+
+  /* Layers: the set each stage left, R0 to R3, side by side and then one at a time. */
+  .layer-flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin-bottom:8px}
+  .layer-chip{display:flex;flex-direction:column;gap:2px;min-width:104px;padding:8px 12px;border:1px solid var(--border);
+              border-radius:var(--radius-md);background:var(--bg-soft);font:inherit;text-align:left;color:var(--text);cursor:pointer}
+  .layer-chip:hover:not(:disabled){border-color:var(--text-muted)}
+  .layer-chip.chosen{border-color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+  .layer-chip:disabled{border-style:dashed;color:var(--text-faint);cursor:default;background:var(--bg-sunk)}
+  .layer-chip b{font-size:15px;font-weight:600}
+  .layer-chip .layer-stage{font-size:12px;color:var(--text-muted)}
+  .layer-chip .layer-top{display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+  .layer-chip .layer-size{font-size:14px;font-variant-numeric:tabular-nums}
+  .layer-chip.running .layer-stage{color:var(--text);font-weight:600}
+  .layer-arrow{align-self:center;color:var(--text-faint)}
+  .layer-body{background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:var(--radius-md);overflow:hidden}
+  .layer-head{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:10px 14px;border-bottom:1px solid var(--border-soft)}
+  .layer-head h3{margin:0;font-size:14px;font-weight:600}
+  .layer-head p{margin:0;flex:1 1 260px;font-size:12.5px;color:var(--text-muted)}
+  .layer-flow{margin-bottom:14px}
+  .layer-group{border-bottom:1px solid var(--border-soft)}
+  .layer-group:last-child{border-bottom:0}
+  .layer-group>summary{padding:8px 14px;font-size:12.5px;font-weight:600;display:flex;gap:10px;cursor:pointer;list-style:none}
+  .layer-group>summary::-webkit-details-marker{display:none}
+  .layer-group>summary::before{content:"\25B8";color:var(--text-faint)}
+  .layer-group[open]>summary::before{content:"\25BE"}
+  .layer-group>summary:hover{background:var(--bg-sunk)}
+  .layer-group>summary span{font-weight:400;color:var(--text-faint)}
+  .layer-group[open]>summary{border-bottom:1px solid var(--border-soft)}
+  .layer-scroll{overflow-x:auto}
+  .layer-table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .layer-table th{font-weight:600;color:var(--text-faint);text-align:left;padding:6px 14px;border-bottom:1px solid var(--border-soft);white-space:nowrap}
+  .layer-table td{padding:6px 14px;border-bottom:1px solid var(--border-soft);vertical-align:top}
+  .layer-table tr:last-child td{border-bottom:0}
+  .layer-table tr[data-node]{cursor:pointer}
+  .layer-table tr[data-node]:hover td{background:var(--bg-sunk)}
+  .layer-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .layer-table .why{color:var(--bad)}
+  .layer-more{padding:10px 14px;font-size:12px;color:var(--text-faint)}
+  .tree-top .search{flex:0 1 260px}
+  #tree-pick{flex:0 1 420px;min-width:180px;max-width:100%}
+  .tree-top .message{flex:1;margin:0;min-height:0}
+  .tree-help{position:relative;font-size:12.5px}
+  .tree-help summary{cursor:pointer;color:var(--text-muted);list-style:none;padding:6px 2px;text-decoration:underline;text-underline-offset:3px}
+  .tree-help summary::-webkit-details-marker{display:none}
+  .tree-help[open] .hint{position:absolute;right:0;top:100%;z-index:5;width:min(460px,90vw);padding:12px 14px;
+                         background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius-md);
+                         box-shadow:0 4px 14px rgba(0,0,0,.1)}
+  .tree-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;height:calc(100vh - 168px);min-height:440px}
+  /* The tree is the point of its tab: the page stops scrolling and the drawing takes every pixel left. */
+  @media (min-width:761px){
+    body[data-tab="tree"]{height:100vh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+    body[data-tab="tree"] main{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 16px 12px}
+    body[data-tab="tree"] footer{display:none}
+    body[data-tab="tree"] #panel-tree{flex:1;min-height:0;display:flex;flex-direction:column}
+    body[data-tab="tree"] .tree-layout{flex:1;height:auto;min-height:0}
+    body[data-tab="tree"] #tree-layers{flex:1;min-height:0;overflow:auto}
+  }
+  /* Focus: the header, the tree's own toolbar and the relation list fold away, leaving only the drawing. */
+  body[data-tab="tree"].tree-focus header,
+  body[data-tab="tree"].tree-focus .tree-top{display:none}
+  body[data-tab="tree"].tree-focus main{padding:0}
+  body[data-tab="tree"].tree-focus .tree-layout{grid-template-columns:minmax(0,1fr);gap:0;height:100vh}
+  body[data-tab="tree"].tree-focus .tree-stage{border:0;border-radius:0}
+  .tree-zoom{flex:none}
+  .tree-zoom button{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:5px 9px;font-variant-numeric:tabular-nums}
+  .tree-zoom button[data-zoom="reset"]{min-width:54px}
+  .tree-zoom svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+  #tree{min-width:0;min-height:0;height:100%}
+  .tree-stage{display:flex;flex-direction:column;height:100%;min-height:0;background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:var(--radius-md);overflow:hidden}
+  .tree-stage-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;
+                   border-bottom:1px solid var(--border-soft)}
+  .tree-stage-head .tree-count{flex:1}
+  .tree-stage-body{flex:1;min-height:0;display:flex;overflow:auto;background:var(--bg-sunk);cursor:grab;scrollbar-width:thin}
+  .tree-stage-body.panning{cursor:grabbing;user-select:none}
+  .tree-stage-body.panning .tree-row{cursor:grabbing}
+  .tree-name{font-family:var(--sans);font-size:12.5px;font-weight:600;white-space:nowrap}
+  .tree-count{font-size:12px;color:var(--text-faint);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tree-forest{margin:auto;width:max-content;padding:56px 64px}
+  .tree-item{display:flex;align-items:center}
+  .tree-card{flex:none;width:320px;background:var(--bg-soft);border:1px solid var(--border);cursor:auto;
+             border-radius:var(--radius-sm);overflow:hidden}
+  .tree-card.merged{border-color:var(--border)}
+  .tree-card.start{border-color:#9a9a9a}
+  .tree-card.final{border-color:var(--text);border-width:1px 1px 1px 3px}
+  .tree-item.shown>.tree-card{width:460px;border-color:#777}
+  .tree-item.shown>.tree-card.final{border-color:var(--text)}
+  .tree-legend{display:flex;gap:14px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--border-soft);
+               font-size:12px;color:var(--text-muted)}
+  .tree-legend span{display:inline-flex;gap:6px;align-items:center}
+  .tree-legend i{width:12px;height:12px;border-radius:2px;border:1px solid var(--border);background:var(--bg-soft)}
+  .tree-legend i.start{border-color:#9a9a9a}
+  .tree-legend i.final{border-color:var(--text);border-left-width:3px}
+  .tree-legend i.merged{border-color:var(--border)}
+  .tree-item.shown>.tree-card .tree-row .tree-text{display:none}
+  /* Folded, a node is just a box with its name; clicking it opens the stage, the class and the fields. */
+  .tree-item:not(.shown)>.tree-card{width:auto;max-width:320px}
+  .tree-item:not(.shown)>.tree-card .tree-row>:is(.tag:not(.kind),.tree-class,.tree-text){display:none}
+  .tree-row{display:flex;flex-wrap:wrap;gap:4px 7px;align-items:center;padding:6px 9px;cursor:pointer}
+  .tree-row:hover{background:var(--bg-sunk)}
+  .tree-row .tree-name{flex:1;min-width:0;font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+  .tree-class{flex:0 0 100%;font-size:11.5px;color:var(--text-faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tree-text{flex:0 0 100%;font-family:var(--article);font-size:14px;color:var(--text-muted);overflow:hidden;
+             text-overflow:ellipsis;white-space:nowrap}
+  .tree-toggle{flex:none;min-width:22px;height:20px;padding:0 5px;border:1px solid var(--border);
+               border-radius:var(--radius-sm);background:var(--bg-soft);font-size:11px;line-height:18px;
+               text-align:center;color:var(--text-muted);cursor:pointer;user-select:none;font-variant-numeric:tabular-nums}
+  .tree-toggle:hover{border-color:var(--accent);color:var(--accent)}
+  .tree-toggle::before{content:"+" attr(data-count)}
+  .tree-item.open>.tree-card .tree-toggle::before{content:"\2212"}
+  .tree-kids{display:none;position:relative;list-style:none;margin:0;padding:0 0 0 22px}
+  .tree-item.open>.tree-kids{display:block}
+  .tree-kids::before{content:"";position:absolute;left:0;top:50%;width:22px;border-top:1px solid var(--tree-line)}
+  .tree-kids>li{position:relative;padding:5px 0 5px 22px}
+  .tree-kids>li::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1px solid var(--tree-line)}
+  .tree-kids>li::after{content:"";position:absolute;left:0;top:50%;width:22px;border-top:1px solid var(--tree-line)}
+  .tree-kids>li:first-child::before{top:50%;width:22px;border-top:1px solid var(--tree-line);border-top-left-radius:4px}
+  .tree-kids>li:last-child::before{bottom:calc(50% - 1px);width:22px;border-bottom:1px solid var(--tree-line);
+                                   border-bottom-left-radius:4px}
+  .tree-kids>li:first-child::after,.tree-kids>li:last-child::after{display:none}
+  .tree-kids>li:only-child::before{top:50%;bottom:auto;height:0;border-left:0;border-bottom:0;border-radius:0}
+  .tree-fields{display:none;padding:10px 12px 12px;border-top:1px solid var(--border-soft)}
+  .tree-item.shown>.tree-card>.tree-fields{display:block}
+  .tree-field{margin-top:10px}
+  .tree-field:first-child{margin-top:0}
+
+  .tree-field h5{display:flex;gap:8px;align-items:center;margin:0 0 3px;font-size:12px;
+                 color:var(--text-faint);font-weight:600}
+  .tree-field p{margin:0;font-family:var(--article);font-size:14.5px;line-height:1.6;text-align:justify;hyphens:auto}
+  .tree-field p+p{margin-top:8px}
+  .tree-field .triple{margin-top:0;font-size:14px}
+  /* The model's argument for a field opens under it from the "i" beside its label. */
+  .why{flex:none;width:17px;height:17px;padding:0;border:1px solid var(--border);border-radius:50%;
+       background:var(--bg-soft);color:var(--text-faint);font:italic 700 11px/15px Georgia,'Times New Roman',serif;
+       text-align:center;cursor:pointer}
+  .why:hover{border-color:var(--text);color:var(--text)}
+  .tree-field.why-open .why{background:var(--text);border-color:var(--text);color:var(--bg-soft)}
+  .why-text{display:none;margin:4px 0 6px;padding:7px 10px;border-left:2px solid var(--text-faint);
+            background:var(--bg-sunk);font-size:13px;line-height:1.5;color:var(--text-muted)}
+  .why-text b{display:block;font-size:11.5px;color:var(--text-faint);font-weight:600;margin-bottom:2px}
+  .tree-field.why-open>.why-text{display:block}
+  .preview-shell{overflow:auto;max-height:340px;border:1px solid var(--border-soft);
+                 border-radius:var(--radius-sm);margin-top:14px}
+  table.preview{border-collapse:collapse;font-size:11.5px;font-family:var(--mono);white-space:nowrap}
+  table.preview th{position:sticky;top:0;background:var(--bg-sunk);text-align:left;padding:6px 10px;
+                   border-bottom:1px solid var(--border);font-weight:600;color:var(--text-muted)}
+  table.preview td{padding:5px 10px;border-bottom:1px solid var(--border-soft);max-width:300px;
+                   overflow:hidden;text-overflow:ellipsis}
+
+  table.files{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+  table.files th{text-align:left;font-size:12px;color:var(--text-muted);font-weight:600;padding:7px 10px;border-bottom:1px solid var(--border)}
+  table.files td{padding:7px 10px;border-bottom:1px solid var(--border-soft)}
+  table.files tr:hover td{background:var(--bg-sunk)}
+  .col-check{width:34px}
+  .file-name{cursor:pointer}
+  .trail{display:flex;gap:5px;flex-wrap:wrap;font-size:12.5px;color:var(--text-muted)}
+  .trail button{border:0;background:transparent;font:inherit;font-size:12.5px;color:var(--text-muted);cursor:pointer;padding:0}
+  .trail button:hover{color:var(--text);text-decoration:underline}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+
+  .fm{display:grid;grid-template-columns:210px 1fr;grid-template-rows:auto 1fr;height:calc(100vh - 150px);min-height:460px;background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:var(--radius-lg);overflow:hidden;position:relative}
+  .fm-side{grid-row:1 / span 2;background:var(--bg-sunk);border-right:1px solid var(--border-soft);padding:10px 8px;overflow:auto;display:flex;flex-direction:column;gap:1px}
+  .fm-side-title{font-size:12px;color:var(--text-faint);font-weight:600;padding:10px 10px 4px}
+  .fm-place{display:flex;align-items:center;gap:9px;padding:6px 10px;border-radius:var(--radius-sm);font-size:13px;color:var(--text);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid transparent}
+  .fm-place svg{flex:none;width:17px;height:17px}
+  .fm-place:hover{background:#ebebeb}
+  .fm-place.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .fm-place.drop,.fm-item.drop{border-color:var(--accent);background:var(--accent-soft)}
+  .fm-free{margin-top:auto;padding:10px;font-size:12px;color:var(--text-faint)}
+
+  .fm-bar{display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:1px solid var(--border-soft);background:var(--bg-soft);min-width:0}
+  .fm-bar .icon-btn{flex:none;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;background:transparent;border-radius:var(--radius-sm);cursor:pointer;color:var(--text-muted);font-size:15px}
+  .fm-bar .icon-btn:hover:not(:disabled){background:var(--bg-sunk);border-color:var(--border-soft);color:var(--text)}
+  .fm-bar .icon-btn:disabled{opacity:.35;cursor:default}
+  .fm-bar .icon-btn.on{background:var(--accent-soft);color:var(--accent)}
+  .fm-bar .icon-btn svg{width:16px;height:16px}
+  .fm-path{flex:1;min-width:0;display:flex;align-items:center;gap:2px;overflow-x:auto;background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius-sm);padding:2px 4px;scrollbar-width:none}
+  .fm-path button{flex:none;border:0;background:transparent;font:inherit;font-size:12.5px;color:var(--text-muted);padding:4px 7px;border-radius:var(--radius-sm);cursor:pointer;white-space:nowrap}
+  .fm-path button:hover{background:var(--bg-sunk);color:var(--text)}
+  .fm-path button:last-child{color:var(--text);font-weight:600}
+  .fm-path span{color:var(--text-faint);font-size:12px}
+  .fm-search{width:190px;font-size:12.5px !important;padding:5px 9px !important}
+
+  .fm-body{position:relative;overflow:auto;outline:none;user-select:none}
+  .fm-body.dragging-in{box-shadow:inset 0 0 0 2px var(--accent);background:#f5f5f5}
+  .fm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:4px;padding:12px;align-content:start}
+  .fm-grid .fm-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px 8px;border-radius:var(--radius-md);cursor:default;border:1px solid transparent;text-align:center}
+  .fm-grid .fm-item svg{width:48px;height:48px}
+  .fm-grid .fm-name{font-size:12px;line-height:1.3;word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;padding:1px 4px;border-radius:2px}
+  .fm-item:hover{background:var(--bg-sunk)}
+  .fm-item.selected{background:var(--accent-soft)}
+  .fm-grid .fm-item.selected .fm-name{background:var(--accent);color:#fff}
+  .fm-item.cut{opacity:.45}
+  .fm-item.hidden-file .fm-name{color:var(--text-muted)}
+  .fm-sub{font-size:11px;color:var(--text-faint)}
+
+  .fm-list{width:100%;border-collapse:collapse;font-size:13px}
+  .fm-list th{position:sticky;top:0;z-index:1;background:var(--bg-soft);text-align:left;font-size:12px;font-weight:600;color:var(--text-muted);padding:7px 12px;border-bottom:1px solid var(--border);cursor:pointer;white-space:nowrap}
+  .fm-list th:hover{color:var(--text)}
+  .fm-list td{padding:5px 12px;border-bottom:1px solid #efefef;white-space:nowrap;color:var(--text-muted);font-variant-numeric:tabular-nums}
+  .fm-list td:first-child{color:var(--text);width:100%;max-width:0;overflow:hidden;text-overflow:ellipsis}
+  .fm-list .fm-item td:first-child{display:flex;align-items:center;gap:10px}
+  .fm-list .fm-item svg{width:20px;height:20px;flex:none}
+  .fm-list .fm-item.selected td{background:var(--accent);color:#fff}
+  .fm-list .fm-item.selected:hover td{background:var(--accent-hover)}
+  .fm-list .fm-where{font-size:11.5px;color:var(--text-faint);margin-left:4px}
+  .fm-list .fm-item.selected .fm-where{color:#e0e0e0}
+  .fm-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text-faint);gap:8px;pointer-events:none;font-size:13px}
+  .fm-empty svg{width:56px;height:56px;opacity:.35}
+  .fm-status{position:absolute;right:12px;bottom:12px;background:#222222;color:#fff;font-size:12px;padding:5px 10px;border-radius:var(--radius-sm);pointer-events:none;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fm-status:empty{display:none}
+  .fm-status.err{background:var(--bad)}
+
+  .fm-menu{position:fixed;z-index:60;min-width:210px;background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:0 4px 14px rgba(0,0,0,.12);padding:4px;font-size:13px}
+  .fm-menu button{display:flex;width:100%;justify-content:space-between;gap:20px;border:0;background:transparent;font:inherit;font-size:13px;padding:6px 10px;border-radius:var(--radius-sm);cursor:pointer;color:var(--text);text-align:left}
+  .fm-menu button:hover:not(:disabled){background:var(--accent-soft)}
+  .fm-menu button:disabled{color:var(--text-faint);cursor:default}
+  .fm-menu button.danger{color:var(--bad)}
+  .fm-menu kbd{font-family:var(--sans);font-size:11px;color:var(--text-faint)}
+  .fm-menu hr{border:0;border-top:1px solid var(--border-soft);margin:4px 6px}
+
+  .fm-overlay{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center;padding:20px}
+  .fm-dialog{background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:0 8px 28px rgba(0,0,0,.2);padding:20px;width:min(420px,100%)}
+  .fm-dialog h3{margin:0 0 6px;font-family:var(--serif);font-weight:600;font-size:18px}
+  .fm-dialog p{margin:0 0 14px;font-size:13px;color:var(--text-muted);line-height:1.5;word-break:break-word}
+  .fm-dialog input{width:100%}
+  .fm-dialog .fm-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+  .fm-dialog .btn.danger-fill{background:var(--bad);border-color:var(--bad);color:#fff}
+  .fm-viewer{background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:0 8px 28px rgba(0,0,0,.25);width:min(1000px,100%);height:min(86vh,900px);display:flex;flex-direction:column;overflow:hidden}
+  .fm-viewer-head{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--border-soft)}
+  .fm-viewer-head b{flex:1;min-width:0;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fm-viewer-head .hint{white-space:nowrap}
+  .fm-viewer-body{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;background:var(--bg-sunk)}
+  .fm-viewer-body img,.fm-viewer-body video{max-width:100%;max-height:100%;object-fit:contain}
+  .fm-viewer-body iframe{width:100%;height:100%;border:0;background:#fff}
+  .fm-viewer-body pre{align-self:stretch;margin:0;width:100%;padding:16px 18px;font-family:var(--mono);font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-word;background:#fff}
+  .fm-upload{position:absolute;left:12px;bottom:12px;background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px;font-size:12px;color:var(--text-muted);width:260px}
+  .fm-upload .bar{height:3px;background:var(--accent-soft);margin-top:6px;overflow:hidden}
+  .fm-upload .bar i{display:block;height:100%;background:var(--accent);width:0}
+
+  @media (max-width:760px){
+    .wrap,.header-inner{padding-left:16px;padding-right:16px}
+    #tabs{order:0;width:100%;overflow-x:auto;margin-bottom:0}
+    .tree-layout{grid-template-columns:1fr;height:auto}
+    #tree{height:auto}
+    .tree-stage{height:75vh}
+    .tree-stage-body{min-height:300px}
+    .fm{grid-template-columns:1fr;height:calc(100vh - 130px)}
+    .fm-side{display:none}
+    .fm-search{width:120px}
+    main{padding:14px 16px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{scroll-behavior:auto !important;transition:none !important;animation:none !important}
+  }
+
+  footer{padding:18px 32px 40px;font-size:12px;color:var(--text-faint)}
+</style>
+</head>
+<body data-tab="relations">
+
+<header id="header">
+  <div class="header-inner">
+    <div class="title-row">
+      <div>
+        <h1>Relation Extraction</h1>
+        <div class="mini">
+          <span><b id="mini-total">–</b> relations</span>
+          <span><b id="mini-shown">–</b> shown</span>
+          <span>model <b id="mini-model">–</b></span>
+        </div>
+      </div>
+      <div class="title-actions">
+        <div class="segment" id="tabs">
+          <button data-tab="relations" class="active">Relations</button>
+          <button data-tab="tree">Tree</button>
+          <button data-tab="export">Export</button>
+          <button data-tab="terminal">Terminal</button>
+          <button data-tab="files">Files</button>
+        </div>
+        <div class="pill" id="source-pill"><span id="source-text">Loading…</span></div>
+        <button class="btn" id="toggle-filters">Hide filters</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="filters-shell" id="filters-shell">
+    <div class="filters-inner">
+      <div class="wrap">
+        <div class="stats">
+          <div class="stat"><span class="num" id="stat-total">–</span><span class="label">Relations</span></div>
+          <div class="stat extra"><span class="num" id="stat-classes">–</span><span class="label">Classes</span></div>
+          <div class="stat extra"><span class="num" id="stat-pdfs">–</span><span class="label">PDFs</span></div>
+          <div class="stat"><span class="num" id="stat-shown">–</span><span class="label">Shown</span></div>
+        </div>
+        <div class="filters">
+          <input class="search" id="search" type="search" placeholder="Search name, description, PDF…" />
+          <select id="filter-class"><option value="">All classes</option></select>
+          <select id="filter-pdf"><option value="">All PDFs</option></select>
+          <select id="filter-kind" title="The verdict of the verify stage">
+            <option value="">Ontological and syntactic</option>
+            <option value="ontological">Ontological</option>
+            <option value="syntactic">Syntactic</option>
+          </select>
+          <select id="filter-run"><option value="">Current run</option></select>
+          <div class="segment" id="source-segment">
+            <button data-source="auto" class="active">Auto</button>
+            <button data-source="final">Final</button>
+            <button data-source="raw">Raw</button>
+            <button data-source="rejected" title="Relations the verify stage rejected, with the reason">Rejected</button>
+          </div>
+          <button class="btn active" id="auto-refresh">Auto-refresh</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="panel-relations"><div id="relations"></div></div>
+
+  <div id="panel-tree" style="display:none">
+    <div class="tree-top">
+      <select id="tree-run" title="Model"></select>
+      <select id="tree-pick" title="Relation whose tree is shown" disabled></select>
+      <input class="search" id="tree-search" type="search" placeholder="Search a relation name…" />
+      <div class="segment" id="tree-view">
+        <button data-view="trees" class="active">Trees</button><button data-view="layers">Layers</button>
+      </div>
+      <button class="btn" id="tree-merged">Only merged</button>
+      <span class="message" id="tree-message"></span>
+      <details class="tree-help">
+        <summary>How to read the tree</summary>
+        <div class="hint">Choose a model in the first menu, then a relation in the second to see
+          its tree, one at a time — each node is a relation <em>after</em> a merge, and the nodes
+          linked to its right are the relations it was made from <em>before</em>, down to the
+          occurrences read from the papers. Drag the drawing to move around it, turn the mouse wheel to zoom in and out, click a node for its
+          details, or its round button to fold its branch. The pipeline rewrites
+          <code id="tree-file">relations_tree.json</code> after every merge, so a run can be followed
+          here while it is going.</div>
+      </details>
+    </div>
+    <div class="tree-layout" id="tree-layout" style="display:none">
+      <div id="tree"></div>
+    </div>
+    <div id="tree-layers" style="display:none"></div>
+    <div class="empty-state" id="tree-empty"></div>
+  </div>
+
+  <div id="panel-export" style="display:none">
+    <div class="card">
+      <h3>Relations as CSV</h3>
+      <div class="hint">Pick the runs, then download their final relations, or save them into
+        <code id="export-folder">result/exports</code>.</div>
+
+      <div class="toolbar" style="margin-top:14px">
+        <button class="btn" id="export-all">Select all</button>
+        <button class="btn" id="export-none">Select none</button>
+        <span style="flex:1"></span>
+        <span class="hint" id="export-summary"></span>
+        <button class="btn" id="export-refresh">Refresh</button>
+      </div>
+
+      <table class="files">
+        <thead><tr>
+          <th class="col-check"><input type="checkbox" id="export-select-all" /></th>
+          <th>Run</th><th>Relations</th><th>Result</th><th>Updated</th>
+        </tr></thead>
+        <tbody id="export-rows"></tbody>
+      </table>
+
+      <details class="more" id="export-more">
+      <summary>Options</summary>
+      <div class="export-options" style="margin-top:0">
+        <div>
+          <span class="run-label">Columns</span>
+          <div class="segment small" id="export-detail">
+            <button data-detail="0" class="active">Essential</button>
+            <button data-detail="1">Everything</button>
+          </div>
+          <div class="hint" id="export-columns" style="display:none"></div>
+          <div class="hint" id="export-columns-note" style="margin-top:6px;max-width:420px"></div>
+        </div>
+
+        <div>
+          <span class="run-label">Separator</span>
+          <div class="segment small" id="export-delimiter"
+               title="Semicolon is what a spreadsheet opened in a comma-decimal locale expects">
+            <button data-delimiter="comma" class="active">Comma</button>
+            <button data-delimiter="semicolon">Semicolon</button>
+            <button data-delimiter="tab">Tab</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="run-label">Files</span>
+          <div class="segment small" id="export-layout">
+            <button data-separate="0" class="active">One CSV</button>
+            <button data-separate="1">One per model (.zip)</button>
+          </div>
+        </div>
+      </div>
+      </details>
+
+      <div class="export-launch">
+        <button class="btn primary" id="export-download">Download</button>
+        <button class="btn" id="export-save">Save to result/exports/</button>
+        <span class="message" id="export-message" style="margin:0"></span>
+      </div>
+
+      <details class="more">
+        <summary>Preview</summary>
+        <div class="preview-shell" id="export-preview-shell" style="display:none">
+          <table class="preview">
+            <thead id="export-preview-head"></thead>
+            <tbody id="export-preview-rows"></tbody>
+          </table>
+        </div>
+        <div class="hint" id="export-preview-note" style="margin-top:8px"></div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h3>Relations as PDF</h3>
+      <div class="hint" id="report-hint">A report of the runs ticked above: a chart per type,
+        then every relation with its chunk. Only the relations the verify stage judged ontological.</div>
+      <div style="margin-top:14px">
+        <span class="run-label">Template</span>
+        <div class="segment small" id="report-template">
+          <button data-template="model" class="active">By model</button>
+          <button data-template="type">By relation type</button>
+        </div>
+      </div>
+      <div style="margin-top:14px">
+        <span class="run-label">Relations</span>
+        <div class="segment small" id="report-phase"
+             title="The 'align' stage rewrites each relation against the ontologies in ontology/">
+          <button data-phase="after_align" class="active">After alignment</button>
+          <button data-phase="before_align">Before alignment</button>
+        </div>
+      </div>
+      <div class="export-launch">
+        <button class="btn primary" id="report-download">Download PDF</button>
+        <button class="btn" id="report-save">Save to result/reports/</button>
+        <span class="message" id="report-message" style="margin:0"></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="panel-terminal" style="display:none">
+    <div class="card" id="run-card">
+      <h3>New extraction</h3>
+      <div class="hint">Choose what to run; the output appears in the terminal below.</div>
+      <p class="run-outdated" id="run-outdated" hidden>The dashboard is still running the code it
+        started with, and <code>scripts/</code> has changed since: the stages and options here may
+        be out of date. Restart it (<code>./run.sh dashboard</code>) to see them all.</p>
+
+      <div class="run-grid">
+        <div>
+          <span class="run-label">Model</span>
+          <div class="run-row">
+            <select id="run-model" title="The Ollama model of every stage that asks one anything and was not given its own"></select>
+            <button class="btn" id="run-model-refresh" title="Ask Ollama (local and cloud) for its models again">&#8635;</button>
+          </div>
+          <div class="hint" id="run-model-note" style="margin-top:8px"></div>
+          <details class="run-cloud" id="run-cloud">
+            <summary id="run-cloud-status">Ollama Cloud</summary>
+            <div class="hint" style="margin-top:6px">Models marked <em>cloud</em> run on ollama.com.
+              With an API key (ollama.com/settings/keys) they are called directly; without one,
+              through the local Ollama, which needs <code>ollama signin</code>. The key is saved in
+              <code>.env</code> as <code>OLLAMA_API_KEY</code>.</div>
+            <div class="run-row">
+              <input type="password" id="run-cloud-key" autocomplete="off" placeholder="Ollama API key" />
+              <button class="btn" id="run-cloud-save">Save key</button>
+              <button class="btn" id="run-cloud-clear" title="Remove the key from .env">Remove</button>
+            </div>
+          </details>
+          <label class="run-own"><input type="checkbox" id="run-own-models" /> A different model per stage</label>
+        </div>
+
+        <div>
+          <span class="run-label">Stages</span>
+          <div class="run-checks" id="run-stages"></div>
+          <div class="run-row" style="margin-top:10px">
+            <button class="btn" data-stages="all">All</button>
+            <button class="btn" data-stages="none">None</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="run-label">Extraction unit</span>
+          <div class="segment small" id="run-unit">
+            <button data-unit="paragraph">Per paragraph</button>
+            <button data-unit="sentence">Per sentence</button>
+          </div>
+          <span class="run-label" style="margin-top:18px">Backend</span>
+          <div class="segment small" id="run-mode">
+            <button data-rebel="0">Ollama only</button>
+            <button data-rebel="1">Ollama + REBEL</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="run-label">Techniques</span>
+          <div class="run-checks">
+            <label><input type="checkbox" id="run-rag" />
+              <span title="Passages from rag/ in the prompts">RAG context</span></label>
+            <label><input type="checkbox" id="run-classes" />
+              <span title="One request per class, instead of one open request">Ontology classes</span></label>
+            <label><input type="checkbox" id="run-annotation" />
+              <span title="The subjects and verbs spaCy found">Linguistic annotation</span></label>
+            <label><input type="checkbox" id="run-reading" />
+              <span title="A reading request before each extraction">Snippet reading</span></label>
+            <label><input type="checkbox" id="run-restart" />
+              <span title="Discard the checkpoint and extract everything again">Start from scratch</span></label>
+            <label><input type="checkbox" id="run-verbose" />
+              <span title="Print the diagnostic detail as well (--verbose)">Verbose output</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="run-launch">
+        <button class="btn primary" id="run-start">Start extraction</button>
+        <button class="btn danger" id="run-stop"
+                title="Ctrl+C on whatever is running, then unload every model Ollama is holding">
+          Stop &amp; free the GPU</button>
+        <span class="message" id="run-message" style="margin:0"></span>
+      </div>
+      <details class="more">
+        <summary>Command</summary>
+        <code class="run-command" id="run-command" style="display:block">python scripts/pipeline.py</code>
+      </details>
+    </div>
+
+    <div class="terminal">
+      <div class="terminal-bar">
+        <span>Terminal</span>
+        <span class="where" id="terminal-where"></span>
+        <button id="terminal-interrupt" title="Send Ctrl+C to the running command">Ctrl+C</button>
+        <button id="terminal-clear">Clear</button>
+        <button id="terminal-restart">Restart shell</button>
+      </div>
+      <pre class="terminal-screen" id="terminal-screen"></pre>
+      <div class="terminal-line">
+        <span>&#10095;</span>
+        <input id="terminal-input" autocomplete="off" spellcheck="false"
+               placeholder="python scripts/pipeline.py --help"
+               title="Enter runs the line, the arrows walk through what was typed before, Tab completes, Ctrl+C interrupts" />
+      </div>
+    </div>
+  </div>
+
+  <div id="panel-files" style="display:none">
+    <div class="fm" id="fm">
+      <nav class="fm-side" id="fm-side"></nav>
+      <div class="fm-bar">
+        <button class="icon-btn" id="fm-back" title="Back (Alt+Left)">&#8592;</button>
+        <button class="icon-btn" id="fm-forward" title="Forward (Alt+Right)">&#8594;</button>
+        <button class="icon-btn" id="fm-up" title="Parent folder (Alt+Up)">&#8593;</button>
+        <div class="fm-path" id="fm-path"></div>
+        <input class="fm-search" id="fm-search" type="search" placeholder="Search here…" />
+        <button class="icon-btn" id="fm-view" title="Switch between grid and list (Ctrl+1 / Ctrl+2)"></button>
+        <button class="icon-btn" id="fm-hidden" title="Show hidden files (Ctrl+H)">.*</button>
+        <button class="icon-btn" id="fm-more" title="Folder actions">&#8942;</button>
+      </div>
+      <div class="fm-body" id="fm-body" tabindex="0"></div>
+      <input type="file" id="fm-upload-input" multiple style="display:none" />
+    </div>
+  </div>
+
+</main>
+
+<footer>Relation extraction pipeline &mdash; local dashboard</footer>
+
+<script>
+(function(){
+"use strict";
+
+function findOne(selector){
+  return document.querySelector(selector);
+}
+
+function findAll(selector){
+  return Array.from(document.querySelectorAll(selector));
+}
+
+function escapeHtml(value){
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+// The chunk with the stretch the model quoted as stating the relation in bold. The
+// quote was copied from the chunk itself, so it is found there as it stands.
+function chunkMarkup(chunk, evidence){
+  const text = String(chunk || "");
+  const start = evidence ? text.indexOf(evidence) : -1;
+  if(start < 0){
+    return escapeHtml(text);
+  }
+  return escapeHtml(text.slice(0, start)) + "<b>" + escapeHtml(evidence) + "</b>"
+    + escapeHtml(text.slice(start + evidence.length));
+}
+
+function formatDate(seconds){
+  if(!seconds){
+    return "";
+  }
+  return new Date(seconds * 1000).toLocaleString();
+}
+
+async function getJson(url){
+  const answer = await fetch(url, {cache: "no-store"});
+  if(!answer.ok){
+    let detail = "";
+    try {
+      detail = (await answer.json()).error || "";
+    } catch(error){
+      detail = "";
+    }
+    throw new Error(detail || `HTTP ${answer.status}`);
+  }
+  return answer.json();
+}
+
+async function postJson(url, body){
+  const answer = await fetch(url, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(body || {})
+  });
+  let payload = {};
+  try {
+    payload = await answer.json();
+  } catch(error){
+    payload = {};
+  }
+  return {ok: answer.ok && payload.ok !== false, payload};
+}
+
+function showMessage(node, text, kind){
+  node.textContent = text || "";
+  if(kind){
+    node.className = "message " + kind;
+  } else {
+    node.className = "message";
+  }
+}
+
+function debounce(action, delay){
+  let timer = null;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => action(...args), delay);
+  };
+}
+
+let activeTab = "relations";
+
+findOne("#tabs").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-tab]");
+  if(button){
+    openTab(button.dataset.tab);
+  }
+});
+function openTab(tab){
+  activeTab = tab;
+  document.body.dataset.tab = tab;
+  findAll("#tabs button").forEach(button => button.classList.toggle("active", button.dataset.tab === tab));
+  ["relations", "tree", "export", "terminal", "files"].forEach(name => {
+    findOne("#panel-" + name).style.display = name === tab ? "" : "none";
+  });
+  const onRelations = tab === "relations";
+  findOne("#filters-shell").style.display = onRelations ? "" : "none";
+  findOne("#toggle-filters").style.display = onRelations ? "" : "none";
+  findOne("#source-pill").style.display = onRelations ? "" : "none";
+  if(tab === "terminal"){
+    findOne("#terminal-input").focus();
+    sendTerminalSize();
+    loadRunForm();
+  }
+  if(tab === "tree"){
+    loadTree();
+  }
+  if(tab === "export" && !exporting.loaded){
+    loadExport();
+  }
+  if(tab === "files"){
+    openFilesTab();
+  }
+}
+
+const view = {
+  source: "auto",
+  page: 1,
+  perPage: 10,
+  autoRefresh: true,
+  run: "",
+  payload: null,
+  shown: "",
+  open: new Set()
+};
+function relationsUrl(){
+  const parameters = new URLSearchParams();
+  parameters.set("page", view.page);
+  parameters.set("per_page", view.perPage);
+  const search = findOne("#search").value.trim();
+  if(search){
+    parameters.set("search", search);
+  }
+  if(findOne("#filter-class").value){
+    parameters.set("type", findOne("#filter-class").value);
+  }
+  if(findOne("#filter-pdf").value){
+    parameters.set("pdf", findOne("#filter-pdf").value);
+  }
+  if(findOne("#filter-kind").value){
+    parameters.set("kind", findOne("#filter-kind").value);
+  }
+  parameters.set("source", view.source);
+  const base = view.run ? "/api/runs/" + encodeURIComponent(view.run) : "/api/relations";
+  return base + "?" + parameters.toString();
+}
+
+async function refreshRelations(){
+  try{
+    const url = relationsUrl();
+    const payload = await getJson(url);
+    // Auto-refresh asks every few seconds; redrawing an unchanged page only costs time and scroll.
+    const shown = url + "#" + payload.version + "#" + payload.page;
+    if(shown === view.shown){
+      return;
+    }
+    view.shown = shown;
+    view.payload = payload;
+    view.page = payload.page;
+    fillSelect(findOne("#filter-class"), payload.types, "All classes");
+    fillSelect(findOne("#filter-pdf"), payload.pdfs, "All PDFs");
+    findOne("#stat-total").textContent = payload.count;
+    findOne("#stat-classes").textContent = payload.types.length;
+    findOne("#stat-pdfs").textContent = payload.pdfs.length;
+    findOne("#stat-shown").textContent = payload.filtered_count;
+    findOne("#mini-total").textContent = payload.count;
+    findOne("#mini-shown").textContent = payload.filtered_count;
+    const live = !view.run && payload.source === "raw";
+    findOne("#source-text").textContent = view.run
+      ? "Run: " + view.run
+      : ({final: "Final result", rejected: "Rejected by verification"}[payload.source] || "Live extraction");
+    findOne("#source-pill").className = "pill" + (live ? " live" : "");
+    renderRelations();
+  }catch(error){
+    view.shown = "";
+    findOne("#relations").innerHTML =
+      '<div class="empty-state"><h2>Could not load the relations</h2><p>'
+      + escapeHtml(error.message) + "</p></div>";
+  }
+}
+function fillSelect(select, values, placeholder){
+  const chosen = select.value;
+  select.innerHTML = '<option value="">' + escapeHtml(placeholder) + "</option>" +
+    values.map(value => '<option value="' + escapeHtml(value) + '">' + escapeHtml(value) + "</option>").join("");
+  if(values.includes(chosen)){
+    select.value = chosen;
+  }
+}
+async function loadRuns(){
+  try{
+    const payload = await getJson("/api/runs");
+    const select = findOne("#filter-run");
+    const chosen = select.value;
+    select.innerHTML = '<option value="">Current run</option>' + payload.runs.map(run =>
+      '<option value="' + escapeHtml(run.name) + '">' + escapeHtml(run.name) + " (" + run.count + ")</option>"
+    ).join("");
+    if(payload.runs.some(run => run.name === chosen)){
+      select.value = chosen;
+    }
+  }catch(error){
+  }
+}
+function buildField(title, inner){
+  return '<div class="field"><h4>' + escapeHtml(title) + "</h4>" + inner + "</div>";
+}
+
+function relationCard(relation){
+  const position = relation.position;
+  const example = String(relation.usage_example || "");
+  const parts = example.split("|").map(part => part.trim());
+  const usage = parts.length === 3
+    ? '<div class="triple"><span>' + escapeHtml(parts[0]) + "</span><em>" + escapeHtml(parts[1])
+      + "</em><span>" + escapeHtml(parts[2]) + "</span></div>"
+    : "<p>" + escapeHtml(example) + "</p>";
+
+  const body = [
+    buildField("Definition", "<p>" + escapeHtml(relation.definition) + "</p>"),
+    relation.aristotelian_definition
+      ? buildField("Aristotelian definition", "<p>" + escapeHtml(relation.aristotelian_definition) + "</p>")
+      : "",
+    example ? buildField("Usage example", usage) : "",
+    relation.query_text
+      ? buildField("Chunk", "<p>" + chunkMarkup(relation.query_text, relation.evidence) + "</p>")
+      : "",
+    relation.verification ? buildField("Verification", verificationMarkup(relation.verification)) : "",
+    relation.alignment ? buildField("Alignment", alignmentMarkup(relation.alignment)) : ""
+  ].join("");
+  return '<article class="relation' + (view.open.has(position) ? " open" : "")
+    + '" data-position="' + position + '">'
+    + '<div class="relation-head"><div style="flex:1;min-width:0">'
+    + '<div class="relation-name">' + escapeHtml(relation.name) + "</div>"
+    + '<div class="relation-desc">' + escapeHtml(relation.description) + "</div>"
+    + "</div></div>"
+    + '<div class="relation-body">' + body + "</div></article>";
+}
+function verificationMarkup(record){
+  const verdict = [record.status, record.verdict, record.consistent === false ? "inconsistent" : ""]
+    .filter(Boolean).join(" · ");
+  const lines = [record.rejected_because || record.reason || ""]
+    .concat((record.issues || []).filter(issue => issue.severity !== "error" || !record.rejected_because)
+      .map(issue => issue.severity + ": " + issue.message));
+  return "<p><b>" + escapeHtml(verdict) + "</b></p>"
+    + lines.filter(Boolean).map(line => "<p>" + escapeHtml(line) + "</p>").join("");
+}
+// What the align stage chose in the top-level ontology: the classes of the subject and
+// the object, and the relation this one specialises or restates.
+function alignmentMarkup(record){
+  const label = value => (value && value.label) || "?";
+  const head = record.status === "aligned"
+    ? record.match + " of \u201c" + label(record.property) + "\u201d"
+    : record.status === "unaligned" ? "no relation of the ontology fits" : "no readable answer";
+  const lines = [
+    record.subject_class || record.object_class
+      ? label(record.subject_class) + " \u2192 " + label(record.object_class) : "",
+    record.reason || ""
+  ].concat((record.issues || []).map(issue => issue.severity + ": " + issue.message));
+  return "<p><b>" + escapeHtml(record.ontology + " \u00b7 " + head) + "</b></p>"
+    + lines.filter(Boolean).map(line => "<p>" + escapeHtml(line) + "</p>").join("");
+}
+function renderRelations(){
+  const payload = view.payload;
+  const container = findOne("#relations");
+
+  if(!payload || payload.count === 0){
+    container.innerHTML = '<div class="empty-state"><h2>No relations yet</h2>'
+      + "<p>Run <code>python scripts/pipeline.py</code> from the Terminal tab.</p></div>";
+    return;
+  }
+  if(payload.relations.length === 0){
+    container.innerHTML = '<div class="empty-state"><h2>Nothing matches</h2>'
+      + "<p>Try a different search or filter.</p></div>";
+    return;
+  }
+  container.innerHTML = payload.relations.map(relationCard).join("") + pageButtons(payload);
+  container.querySelectorAll(".relation-head").forEach(head => {
+    head.addEventListener("click", () => {
+      const card = head.closest(".relation");
+      const position = Number(card.dataset.position);
+      card.classList.toggle("open");
+      if(card.classList.contains("open")){
+        view.open.add(position);
+      }
+      else {
+        view.open.delete(position);
+      }
+    });
+  });
+  container.querySelectorAll("[data-page]").forEach(button => {
+    button.addEventListener("click", () => {
+      view.page = Number(button.dataset.page);
+      refreshRelations();
+      window.scrollTo({top: 0, behavior: "smooth"});
+    });
+  });
+}
+function pageButtons(payload){
+  if(payload.pages <= 1){
+    return "";
+  }
+  const buttons = [];
+  function addButton(page, label, disabled, active){
+    let markup = '<button data-page="' + page + '"';
+    if(disabled){
+      markup += " disabled";
+    }
+    if(active){
+      markup += ' class="active"';
+    }
+    buttons.push(markup + ">" + label + "</button>");
+  }
+  addButton(payload.page - 1, "&#8249;", payload.page <= 1, false);
+  const wanted = new Set([1, payload.pages, payload.page]);
+  for(let offset = -2; offset <= 2; offset++){
+    const page = payload.page + offset;
+    if(page >= 1 && page <= payload.pages){
+      wanted.add(page);
+    }
+  }
+  let previous = 0;
+  for(const page of Array.from(wanted).sort((a, b) => a - b)){
+    if(page - previous > 1){
+      buttons.push("<span style='color:var(--text-faint)'>&#8230;</span>");
+    }
+    addButton(page, page, false, page === payload.page);
+    previous = page;
+  }
+  addButton(payload.page + 1, "&#8250;", payload.page >= payload.pages, false);
+  return '<div class="pages">' + buttons.join("") + "</div>";
+}
+
+function backToFirstPage(){
+  view.page = 1;
+  refreshRelations();
+}
+findOne("#search").addEventListener("input", debounce(backToFirstPage, 280));
+findOne("#filter-class").addEventListener("change", backToFirstPage);
+findOne("#filter-pdf").addEventListener("change", backToFirstPage);
+findOne("#filter-kind").addEventListener("change", backToFirstPage);
+findOne("#filter-run").addEventListener("change", (event) => {
+  view.run = event.target.value;
+  backToFirstPage();
+});
+findOne("#source-segment").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-source]");
+  if(!button){
+    return;
+  }
+  findAll("#source-segment button").forEach(other => other.classList.toggle("active", other === button));
+  view.source = button.dataset.source;
+  backToFirstPage();
+});
+findOne("#auto-refresh").addEventListener("click", (event) => {
+  view.autoRefresh = !view.autoRefresh;
+  event.target.classList.toggle("active", view.autoRefresh);
+});
+findOne("#toggle-filters").addEventListener("click", () => {
+  const collapsed = findOne("#header").classList.toggle("collapsed");
+  findOne("#toggle-filters").textContent = collapsed ? "Show filters" : "Hide filters";
+});
+const ESCAPE = String.fromCharCode(27);
+const BELL = String.fromCharCode(7);
+// Each line keeps, beside its text, the style of every character and its markup once drawn,
+// so a refresh rebuilds only the lines the new output touched.
+const terminal = {
+  offset: 0,
+  lines: [""],
+  styles: [[]],
+  drawn: [null],
+  row: 0,
+  column: 0,
+  pen: {bold: false, dim: false, color: -1},
+  style: "",
+  history: [],
+  historyPlace: 0,
+  maxLines: 4000,
+  sentSize: ""
+};
+function writeToScreen(text){
+  for(let index = 0; index < text.length; index++){
+    const character = text[index];
+    if(character === ESCAPE){
+      index = skipEscape(text, index);
+    }else if(character === "\r"){
+      terminal.column = 0;
+    }else if(character === "\n"){
+      startNewLine();
+    }else if(character === "\b"){
+      terminal.column = Math.max(0, terminal.column - 1);
+    }else if(character === "\t"){
+      putText(" ".repeat(8 - (terminal.column % 8)));
+    }else if(character === BELL){
+
+    }else{
+      putText(character);
+    }
+  }
+  drawScreen();
+}
+function startNewLine(){
+  terminal.row++;
+  while(terminal.lines.length <= terminal.row){
+    terminal.lines.push("");
+    terminal.styles.push([]);
+    terminal.drawn.push(null);
+  }
+  if(terminal.lines.length > terminal.maxLines){
+    const extra = terminal.lines.length - terminal.maxLines;
+    terminal.lines.splice(0, extra);
+    terminal.styles.splice(0, extra);
+    terminal.drawn.splice(0, extra);
+    terminal.row -= extra;
+  }
+}
+function putText(text){
+  let line = terminal.lines[terminal.row] || "";
+  if(line.length < terminal.column){
+    line = line.padEnd(terminal.column, " ");
+  }
+  terminal.lines[terminal.row] =
+    line.slice(0, terminal.column) + text + line.slice(terminal.column + text.length);
+  for(let index = 0; index < text.length; index++){
+    terminal.styles[terminal.row][terminal.column + index] = terminal.style;
+  }
+  terminal.column += text.length;
+  terminal.drawn[terminal.row] = null;
+}
+function skipEscape(text, start){
+  const next = text[start + 1];
+  if(next === "["){
+    let index = start + 2;
+    while(index < text.length && !/[@-~]/.test(text[index])){
+      index++;
+    }
+    applyEscape(text.slice(start + 2, index), text[index]);
+    return index;
+  }
+  if(next === "]"){
+    let index = start + 2;
+    while(index < text.length && text[index] !== BELL && text[index] !== ESCAPE){
+      index++;
+    }
+    return index;
+  }
+  return start + 1;
+}
+function applyEscape(parameters, command){
+  const number = parseInt(parameters, 10);
+  const line = terminal.lines[terminal.row] || "";
+  const styles = terminal.styles[terminal.row];
+  if(command === "K"){
+    if(parameters === "2"){
+      terminal.lines[terminal.row] = "";
+      styles.length = 0;
+    }
+    else if(number === 1){
+      terminal.lines[terminal.row] = " ".repeat(terminal.column) + line.slice(terminal.column);
+      for(let index = 0; index < terminal.column; index++){
+        styles[index] = "";
+      }
+    }
+    else {
+      terminal.lines[terminal.row] = line.slice(0, terminal.column);
+      styles.length = Math.min(styles.length, terminal.column);
+    }
+    terminal.drawn[terminal.row] = null;
+  }else if(command === "m"){
+    applyStyle(parameters);
+  }else if(command === "J" && (parameters === "2" || parameters === "3")){
+    clearScreen();
+  }else if(command === "C"){
+    terminal.column += isNaN(number) ? 1 : number;
+  }else if(command === "D"){
+    terminal.column = Math.max(0, terminal.column - (isNaN(number) ? 1 : number));
+  }else if(command === "G"){
+    terminal.column = Math.max(0, (isNaN(number) ? 1 : number) - 1);
+  }
+}
+// Bold, dim and the foreground colour are kept; backgrounds and the rest are read past,
+// together with the arguments of a 256-colour or true-colour code.
+function applyStyle(parameters){
+  const codes = parameters.split(";").map(part => parseInt(part, 10) || 0);
+  const pen = terminal.pen;
+  for(let index = 0; index < codes.length; index++){
+    const code = codes[index];
+    if(code === 0){
+      pen.bold = false;
+      pen.dim = false;
+      pen.color = -1;
+    }else if(code === 1){
+      pen.bold = true;
+    }else if(code === 2){
+      pen.dim = true;
+    }else if(code === 22){
+      pen.bold = false;
+      pen.dim = false;
+    }else if(code >= 30 && code <= 37){
+      pen.color = code - 30;
+    }else if(code >= 90 && code <= 97){
+      pen.color = code - 82;
+    }else if(code === 39){
+      pen.color = -1;
+    }else if(code === 38 || code === 48){
+      if(codes[index + 1] === 5){
+        if(code === 38 && codes[index + 2] < 16){
+          pen.color = codes[index + 2];
+        }
+        index += 2;
+      }else if(codes[index + 1] === 2){
+        index += 4;
+      }
+    }
+  }
+  terminal.style = [pen.bold ? "t-b" : "", pen.dim ? "t-d" : "",
+                    pen.color >= 0 ? "t-c" + pen.color : ""].filter(Boolean).join(" ");
+}
+function clearScreen(){
+  terminal.lines = [""];
+  terminal.styles = [[]];
+  terminal.drawn = [null];
+  terminal.row = 0;
+  terminal.column = 0;
+  drawScreen();
+}
+function lineMarkup(line, styles){
+  let markup = "";
+  let start = 0;
+  for(let index = 1; index <= line.length; index++){
+    if(index < line.length && (styles[index] || "") === (styles[start] || "")){
+      continue;
+    }
+    const text = escapeHtml(line.slice(start, index));
+    markup += styles[start] ? '<span class="' + styles[start] + '">' + text + "</span>" : text;
+    start = index;
+  }
+  return markup;
+}
+function drawScreen(){
+  const screen = findOne("#terminal-screen");
+  const atBottom = screen.scrollTop + screen.clientHeight >= screen.scrollHeight - 40;
+  screen.innerHTML = terminal.lines.map((line, row) => {
+    if(terminal.drawn[row] == null){
+      terminal.drawn[row] = lineMarkup(line, terminal.styles[row]);
+    }
+    return terminal.drawn[row];
+  }).join("\n");
+  if(atBottom){
+    screen.scrollTop = screen.scrollHeight;
+  }
+}
+// The shell is told how many characters this screen holds, so the pipeline's status line,
+// which console.py cuts to the terminal's width, fills it instead of a fixed 110 columns.
+async function sendTerminalSize(){
+  const screen = findOne("#terminal-screen");
+  if(!screen.clientWidth){
+    return;
+  }
+  const probe = document.createElement("span");
+  probe.textContent = "0".repeat(100);
+  probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre";
+  screen.appendChild(probe);
+  const glyph = probe.getBoundingClientRect().width / 100;
+  probe.remove();
+  const style = getComputedStyle(screen);
+  const columns = Math.floor((screen.clientWidth - parseFloat(style.paddingLeft)
+                              - parseFloat(style.paddingRight)) / glyph);
+  const rows = Math.floor(screen.clientHeight / (parseFloat(style.lineHeight) || glyph * 2.5));
+  const size = rows + "x" + columns;
+  if(!glyph || columns < 20 || size === terminal.sentSize){
+    return;
+  }
+  terminal.sentSize = size;
+  await postJson("/api/terminal/size", {rows: rows, columns: columns});
+}
+window.addEventListener("resize", debounce(() => {
+  if(activeTab === "terminal"){
+    sendTerminalSize();
+  }
+}, 250));
+async function pollTerminal(){
+  try{
+    const payload = await getJson("/api/terminal/output?since=" + terminal.offset);
+    terminal.offset = payload.next;
+    if(payload.text){
+      writeToScreen(payload.text);
+    }
+    findOne("#terminal-where").textContent =
+      payload.directory + (payload.running ? "" : "  (shell stopped)");
+    markShellState(payload);
+  }catch(error){
+  }
+}
+
+async function sendToShell(text){
+  await postJson("/api/terminal/input", {text: text});
+  pollTerminal();
+}
+findOne("#terminal-input").addEventListener("keydown", async (event) => {
+  const input = event.target;
+  if(event.key === "Enter"){
+    const line = input.value;
+    input.value = "";
+    if(line.trim()){
+      terminal.history.push(line);
+      terminal.historyPlace = terminal.history.length;
+    }
+    await sendToShell(line + "\n");
+
+  }else if(event.key === "ArrowUp"){
+    event.preventDefault();
+    if(terminal.historyPlace > 0){
+      terminal.historyPlace--;
+      input.value = terminal.history[terminal.historyPlace] || "";
+    }
+  }else if(event.key === "ArrowDown"){
+    event.preventDefault();
+    if(terminal.historyPlace < terminal.history.length - 1){
+      terminal.historyPlace++;
+      input.value = terminal.history[terminal.historyPlace] || "";
+    }else{
+      terminal.historyPlace = terminal.history.length;
+      input.value = "";
+    }
+  }else if(event.key === "c" && event.ctrlKey){
+    event.preventDefault();
+    await postJson("/api/terminal/interrupt", {});
+    pollTerminal();
+  }else if(event.key === "Tab"){
+    event.preventDefault();
+    await sendToShell(input.value + "\t");
+    input.value = "";
+  }
+});
+findOne("#terminal-interrupt").addEventListener("click", async () => {
+  await postJson("/api/terminal/interrupt", {});
+  pollTerminal();
+});
+findOne("#terminal-clear").addEventListener("click", clearScreen);
+findOne("#terminal-restart").addEventListener("click", async () => {
+  await postJson("/api/terminal/restart", {});
+  terminal.offset = 0;
+  terminal.pen = {bold: false, dim: false, color: -1};
+  terminal.style = "";
+  clearScreen();
+  pollTerminal();
+});
+
+const run = {
+  built: false,
+  stageKeys: [],
+  modelStages: [],
+  ontologies: [],
+  stageModels: {},
+  models: [],
+  loaded: null,
+  startedAt: 0
+};
+
+function stageBoxes(){
+  return findAll("#run-stages input[type=checkbox]");
+}
+
+function drawStages(stages, chosen){
+  run.stageKeys = stages.map(stage => stage.key);
+  run.modelStages = stages.filter(stage => stage.uses_model).map(stage => stage.key);
+  findOne("#run-stages").innerHTML = stages.map((stage, index) =>
+    '<div class="stage-row">'
+    + '<label><input type="checkbox" value="' + escapeHtml(stage.key) + '"'
+    + (chosen.includes(stage.key) ? " checked" : "") + " />"
+    + "<span>" + (index + 1) + ". " + escapeHtml(stage.key)
+    + '<span class="what">' + escapeHtml(stage.label) + "</span></span></label>"
+    + (stage.key === "align"
+        ? '<div class="stage-option"><span>ontologies</span><span id="run-ontology"'
+          + ' title="align uses every OWL file in ontology/, combined"></span></div>'
+        : "")
+    + (stage.uses_model
+        ? '<select class="stage-model" data-stage="' + escapeHtml(stage.key)
+          + '" title="The model this stage alone uses"></select>'
+        : "")
+    + "</div>"
+  ).join("");
+}
+
+function drawStageModels(){
+  findAll(".stage-model").forEach(select => {
+    if(document.activeElement === select){
+      return;
+    }
+
+    const stage = select.dataset.stage;
+    const chosen = run.stageModels[stage] || "";
+    const list = run.models.slice();
+    if(chosen && !list.some(entry => entry.name === chosen)){
+      list.unshift({name: chosen, size: null, heavy: false, missing: true});
+    }
+
+    select.innerHTML = '<option value="">same as the run model</option>'
+      + modelOptions(list, chosen);
+    select.value = chosen;
+    select.classList.toggle("own", Boolean(chosen) && chosen !== findOne("#run-model").value);
+  });
+  // A run that already gives a stage its own model shows the per-stage selects at once.
+  if(Object.keys(stageModelsChosen()).length){
+    findOne("#run-own-models").checked = true;
+    findOne("#run-card").classList.add("own-models");
+  }
+}
+
+findOne("#run-own-models").addEventListener("change", (event) => {
+  findOne("#run-card").classList.toggle("own-models", event.target.checked);
+  if(!event.target.checked){
+    findAll(".stage-model").forEach(select => {
+      select.value = "";
+      select.classList.remove("own");
+      run.stageModels[select.dataset.stage] = "";
+    });
+    updateCommand();
+  }
+});
+
+function stageModelsChosen(){
+  const found = {};
+  findAll(".stage-model").forEach(select => {
+    if(select.value && select.value !== findOne("#run-model").value){
+      found[select.dataset.stage] = select.value;
+    }
+  });
+  return found;
+}
+
+function pickSegment(selector, attribute, value){
+  findAll(selector + " button").forEach(button =>
+    button.classList.toggle("active", button.dataset[attribute] === String(value)));
+}
+
+function chosenSegment(selector, attribute, fallback){
+  const button = findOne(selector + " button.active");
+  return button ? button.dataset[attribute] : fallback;
+}
+
+function applyOptions(options){
+  run.stageModels = Object.assign({}, options.models || {});
+  pickSegment("#run-unit", "unit", options.unit);
+  pickSegment("#run-mode", "rebel", options.mode === "rebel_ollama" ? "1" : "0");
+  findOne("#run-rag").checked = options.use_rag;
+  findOne("#run-classes").checked = options.use_classes;
+  findOne("#run-annotation").checked = options.use_annotation;
+  findOne("#run-reading").checked = options.use_reading;
+  findOne("#run-restart").checked = options.restart;
+}
+
+// align uses every OWL file of ontology/ at once; the list only says which.
+function drawOntologies(payload){
+  const shown = findOne("#run-ontology");
+  run.ontologies = payload.ontologies || [];
+  if(!shown){
+    return;
+  }
+  const names = run.ontologies.map(path => path.split("/").pop());
+  shown.textContent = names.length ? "all " + names.length + " in ontology/" : "no OWL file in ontology/";
+  shown.title = names.length ? "align uses all of them, combined:\n" + names.join("\n")
+                             : "Put an OWL file in ontology/";
+}
+
+function modelLabel(entry, loaded){
+  const marks = [];
+  if(entry.size){
+    marks.push(entry.size + "B");
+  }
+  if(entry.heavy){
+    marks.push("above the size ceiling");
+  }
+  if(entry.cloud){
+    marks.push("cloud");
+  }
+  if(entry.missing){
+    marks.push(isCloudName(entry.name) ? "cloud, not listed" : "not installed");
+  }
+  if(entry.name === loaded){
+    marks.push("in memory");
+  }
+  return entry.name + (marks.length ? "  (" + marks.join(", ") + ")" : "");
+}
+
+function isCloudName(name){
+  return /:cloud$/.test(name) || (/-cloud$/.test(name) && name.includes(":"));
+}
+
+// The options of a model select: the local models, then the cloud ones in a group of their own.
+function modelOptions(list, chosen){
+  const option = entry =>
+    '<option value="' + escapeHtml(entry.name) + '"'
+    + (entry.name === chosen ? " selected" : "") + ">"
+    + escapeHtml(modelLabel(entry, run.loaded)) + "</option>";
+  const local = list.filter(entry => !(entry.cloud || isCloudName(entry.name)));
+  const cloud = list.filter(entry => entry.cloud || isCloudName(entry.name));
+  if(!cloud.length){
+    return local.map(option).join("");
+  }
+  return (local.length ? '<optgroup label="Local (this GPU)">' + local.map(option).join("") + "</optgroup>" : "")
+    + '<optgroup label="Ollama Cloud">' + cloud.map(option).join("") + "</optgroup>";
+}
+
+function drawCloud(cloud){
+  if(!cloud){
+    return;
+  }
+  findOne("#run-cloud").hidden = !cloud.enabled;
+  let status = "Ollama Cloud — ";
+  if(cloud.error){
+    status += cloud.host + " did not answer: " + cloud.error;
+  }else if(cloud.key){
+    status += "API key set";
+  }else{
+    status += "no API key (uses ollama signin)";
+  }
+  findOne("#run-cloud-status").textContent = status;
+}
+
+async function saveCloudKey(key){
+  showMessage(findOne("#run-message"), key ? "Saving the Ollama Cloud key…" : "Removing the Ollama Cloud key…");
+  const {ok, payload} = await postJson("/api/cloud-key", {key});
+  showMessage(findOne("#run-message"), payload.message || (ok ? "Saved." : "Could not save the key."),
+              ok ? "ok" : "err");
+  if(ok){
+    findOne("#run-cloud-key").value = "";
+  }
+  if(payload.models){
+    drawModels(payload);
+    updateCommand();
+  }
+}
+
+findOne("#run-cloud-save").addEventListener("click", () => {
+  const key = findOne("#run-cloud-key").value.trim();
+  if(key){
+    saveCloudKey(key);
+  }
+});
+findOne("#run-cloud-clear").addEventListener("click", () => saveCloudKey(""));
+
+function drawModels(payload){
+  const select = findOne("#run-model");
+  if(document.activeElement === select){
+    return;
+  }
+
+  run.models = payload.models || [];
+  run.loaded = payload.loaded || null;
+
+  const list = run.models.slice();
+  const wanted = select.value || payload.chosen || "";
+  if(wanted && !list.some(entry => entry.name === wanted)){
+    list.unshift({name: wanted, size: null, heavy: false, missing: true});
+  }
+
+  select.disabled = list.length === 0;
+  select.innerHTML = list.length
+    ? modelOptions(list, wanted)
+    : '<option value="">no model found</option>';
+  drawCloud(payload.cloud);
+
+  findOne("#run-model-note").textContent = payload.error
+    ? "Ollama at " + payload.host + " did not answer: " + payload.error
+    : (run.loaded ? run.loaded + " is in memory right now." : "");
+
+  findOne("#mini-model").textContent = select.value || "–";
+  drawStageModels();
+}
+
+function formOptions(){
+  return {
+    model: findOne("#run-model").value,
+    models: stageModelsChosen(),
+    stages: stageBoxes().filter(box => box.checked).map(box => box.value),
+    unit: chosenSegment("#run-unit", "unit", "paragraph"),
+    rebel: chosenSegment("#run-mode", "rebel", "0") === "1",
+    use_rag: findOne("#run-rag").checked,
+    use_classes: findOne("#run-classes").checked,
+    use_annotation: findOne("#run-annotation").checked,
+    use_reading: findOne("#run-reading").checked,
+    restart: findOne("#run-restart").checked,
+    verbose: findOne("#run-verbose").checked
+  };
+}
+
+function commandFor(wanted){
+  const parts = ["python", "scripts/pipeline.py"];
+
+  if(wanted.stages.length !== run.stageKeys.length){
+    parts.push(...wanted.stages);
+  }
+  parts.push("--model", wanted.model || "?");
+  run.stageKeys.forEach(stage => {
+    const own = wanted.models[stage];
+    if(own){
+      parts.push("--model-" + stage.replace(/_/g, "-"), own);
+    }
+  });
+  parts.push("--unit", wanted.unit);
+  parts.push(wanted.rebel ? "--rebel" : "--no-rebel");
+
+  [["use_rag", "--rag", "--no-rag"],
+   ["use_classes", "--classes", "--open-classes"],
+   ["use_annotation", "--annotation", "--no-annotation"],
+   ["use_reading", "--reading", "--no-reading"],
+   ["restart", "--restart", "--no-restart"]].forEach(([key, on, off]) => {
+    parts.push(wanted[key] ? on : off);
+  });
+
+  if(wanted.verbose){
+    parts.push("--verbose");
+  }
+
+  return parts.join(" ");
+}
+
+function updateCommand(){
+  const wanted = formOptions();
+  findOne("#run-command").textContent = wanted.stages.length
+    ? commandFor(wanted)
+    : "no stage chosen";
+  findOne("#mini-model").textContent = wanted.model || "–";
+}
+
+async function loadRunForm(){
+  let payload;
+  try{
+    payload = await getJson("/api/run");
+  }catch(error){
+    showMessage(findOne("#run-message"), "Could not read the run options: " + error.message, "err");
+    return;
+  }
+
+  // A dashboard restarted on newer code may bring stages the page has not drawn yet.
+  const keys = payload.stages.map(stage => stage.key);
+  if(!run.built){
+    drawStages(payload.stages, payload.options.stages || []);
+    applyOptions(payload.options);
+    findOne("#run-verbose").checked = Boolean(payload.verbose);
+    run.built = true;
+  }else if(keys.join() !== run.stageKeys.join()){
+    const checked = stageBoxes().filter(box => box.checked).map(box => box.value);
+    drawStages(payload.stages, keys.filter(key => checked.includes(key) || !run.stageKeys.includes(key)));
+  }
+  findOne("#run-outdated").hidden = !payload.outdated;
+  drawModels(payload);
+  drawOntologies(payload);
+  updateCommand();
+}
+
+async function refreshModels(){
+  try{
+    drawModels(await getJson("/api/model?refresh=1"));
+    updateCommand();
+  }catch(error){
+    showMessage(findOne("#run-message"), "Could not read the models: " + error.message, "err");
+  }
+}
+
+findOne("#run-card").addEventListener("change", (event) => {
+  if(event.target.matches(".stage-model")){
+    run.stageModels[event.target.dataset.stage] = event.target.value;
+    event.target.classList.toggle("own",
+      Boolean(event.target.value) && event.target.value !== findOne("#run-model").value);
+  }
+  if(event.target.matches("#run-model")){
+    drawStageModels();
+  }
+  updateCommand();
+});
+findOne("#run-model-refresh").addEventListener("click", refreshModels);
+
+findOne("#run-stop").addEventListener("click", async () => {
+  const button = findOne("#run-stop");
+  button.disabled = true;
+  button.textContent = "Stopping…";
+  showMessage(findOne("#run-message"), "Stopping the extraction and freeing the GPU…");
+
+  const {ok, payload} = await postJson("/api/stop", {});
+  showMessage(findOne("#run-message"), payload.message || (ok ? "Stopped." : "Could not stop."),
+              ok ? "ok" : "err");
+  if(payload.models){
+    drawModels(payload);
+  }
+  updateCommand();
+  pollTerminal();
+
+  button.disabled = false;
+  button.textContent = "Stop & free the GPU";
+});
+
+findOne("#run-stages").addEventListener("click", (event) => {
+  if(event.target.matches("input")){
+    updateCommand();
+  }
+});
+
+findAll("#run-card .run-row button[data-stages]").forEach(button => {
+  button.addEventListener("click", () => {
+    stageBoxes().forEach(box => { box.checked = button.dataset.stages === "all"; });
+    updateCommand();
+  });
+});
+
+["#run-unit", "#run-mode"].forEach(selector => {
+  findOne(selector).addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if(!button){
+      return;
+    }
+    findAll(selector + " button").forEach(other => other.classList.toggle("active", other === button));
+    updateCommand();
+  });
+});
+
+findOne("#run-start").addEventListener("click", async () => {
+  const wanted = formOptions();
+  if(!wanted.stages.length){
+    showMessage(findOne("#run-message"), "Choose at least one stage.", "err");
+    return;
+  }
+
+  findOne("#run-start").disabled = true;
+  showMessage(findOne("#run-message"), "Starting…");
+
+  const {ok, payload} = await postJson("/api/run", wanted);
+  if(ok){
+    run.startedAt = Date.now();
+    showMessage(findOne("#run-message"), "Running: " + payload.command, "ok");
+    updateCommand();
+    pollTerminal();
+  }else{
+    showMessage(findOne("#run-message"), payload.message || "The run could not be started.", "err");
+    findOne("#run-start").disabled = false;
+  }
+});
+
+function markShellState(payload){
+  const button = findOne("#run-start");
+  const settling = Date.now() - run.startedAt < 2500;
+
+  if(!payload.running){
+    button.disabled = true;
+    button.textContent = "Shell stopped";
+  }else if(settling || payload.idle === false){
+    button.disabled = true;
+    button.textContent = "Running…";
+  }else{
+    button.disabled = false;
+    button.textContent = "Start extraction";
+  }
+}
+
+// A node opened in the tree shows these and nothing else; query_text is the chunk,
+// with the words the model said state the relation in bold.
+const TREE_FIELDS = [
+  ["name", "Name"],
+  ["description", "Description"],
+  ["definition", "Definition"],
+  ["aristotelian_definition", "Aristotelian definition"],
+  ["relation_type", "Class"],
+  ["usage_example", "Example of use"],
+  ["query_text", "Chunk"]
+];
+
+const forest = {run: "", version: "", tracked: false, groups: [], nodes: new Map(),
+                parents: new Map(), chosen: null, closed: new Set(), shown: new Set(),
+                onlyMerged: false, drawn: null, view: "trees", layers: {}, stage: "",
+                finished: false, layer: "", sizes: new Map(), zoom: 1};
+
+function treeUrl(){
+  const parameters = new URLSearchParams();
+  if(forest.run){
+    parameters.set("run", forest.run);
+  }
+  if(forest.version){
+    parameters.set("version", forest.version);
+  }
+  return "/api/tree?" + parameters.toString();
+}
+
+async function loadTree(){
+  try{
+    const payload = await getJson(treeUrl());
+    forest.runs = payload.runs || [];
+    drawTreeRuns(payload.runs);
+    if(!forest.run){
+      forest.groups = [];
+      showMessage(findOne("#tree-message"), "");
+      drawTree();
+      return;
+    }
+    if(payload.unchanged){
+      return;
+    }
+    forest.version = payload.version || "";
+    forest.tracked = Boolean(payload.tracked);
+    findOne("#tree-file").textContent = payload.file;
+    indexTree(payload.tree);
+    showMessage(findOne("#tree-message"), treeSummary(payload));
+    drawTree();
+  }catch(error){
+    showMessage(findOne("#tree-message"), error.message, "err");
+  }
+}
+
+function drawTreeRuns(runs){
+  if(!runs.some(run => run.name === forest.run)){
+    forest.run = "";
+  }
+  findOne("#tree-run").innerHTML = (runs.length ? '<option value="">Choose a model…</option>'
+                                                : '<option value="">No run yet</option>')
+    + runs.map(run => '<option value="' + escapeHtml(run.name) + '">' + escapeHtml(run.label) + "</option>").join("");
+  findOne("#tree-run").value = forest.run;
+}
+
+function indexTree(tree){
+  forest.nodes = new Map();
+  forest.parents = new Map();
+  forest.groups = [];
+  forest.sizes = new Map();
+  forest.layers = (tree && tree.layers) || {};
+  forest.stage = (tree && tree.stage) || "";
+  forest.finished = Boolean(tree && tree.finished);
+
+  function visit(node, parent, group){
+    forest.nodes.set(node.id, node);
+    if(parent){
+      forest.parents.set(node.id, parent);
+    }
+    group.words.add(String(node.name).toLowerCase());
+    if(node.before.length){
+      group.stages.add(node.stage);
+    }
+    else {
+      group.occurrences += 1;
+    }
+    node.before.forEach(child => visit(child, node, group));
+  }
+
+  Object.entries((tree && tree.names) || {}).forEach(([name, roots]) => {
+    roots.forEach(root => {
+      const group = {id: root.id, name: root.name || name, root, occurrences: 0, stages: new Set(),
+                     words: new Set([name.toLowerCase()])};
+      visit(root, null, group);
+      forest.groups.push(group);
+    });
+  });
+  forest.groups.sort((first, second) =>
+    second.occurrences - first.occurrences || first.name.localeCompare(second.name));
+  // A tree written before the stages recorded their sets still has its two ends: the
+  // occurrences, and the relations the last stage left.
+  if(!Object.keys(forest.layers).length && forest.nodes.size){
+    forest.layers = {extract: {ids: Array.from(forest.nodes.values())
+                                  .filter(node => !node.before.length).map(node => node.id)}};
+    if(forest.tracked && forest.stage && forest.stage !== "extract"){
+      const rejected = group => (group.root.verification || {}).status === "rejected";
+      forest.layers[forest.stage] = {ids: forest.groups.filter(group => !rejected(group)).map(group => group.id)};
+      if(forest.stage === "verify"){
+        forest.layers.verify.rejected = forest.groups.filter(rejected).map(group => group.id);
+      }
+    }
+  }
+  if(!forest.nodes.has(forest.chosen) || forest.parents.has(forest.chosen)){
+    forest.chosen = null;
+  }
+}
+
+function treeSummary(payload){
+  const tree = payload.tree;
+  if(!tree){
+    return payload.message || "";
+  }
+  if(!forest.tracked){
+    return tree.occurrences + " occurrences, not merged yet";
+  }
+  return forest.groups.length + " relations · " + tree.occurrences + " occurrences · "
+    + tree.stage + (tree.finished ? "" : " running");
+}
+
+function treeGroupsShown(){
+  const search = findOne("#tree-search").value.trim().toLowerCase();
+  return forest.groups.filter(group => {
+    if(forest.onlyMerged && !group.stages.size){
+      return false;
+    }
+    return !search || Array.from(group.words).some(word => word.includes(search));
+  });
+}
+
+function treeGroupChosen(){
+  return forest.groups.find(group => group.id === forest.chosen) || null;
+}
+
+function drawTree(){
+  findOne("#tree-merged").style.display = forest.view === "trees" ? "" : "none";
+  findOne("#tree-pick").style.display = forest.view === "trees" ? "" : "none";
+  if(forest.view === "layers"){
+    findOne("#tree-layout").style.display = "none";
+    drawLayers();
+    return;
+  }
+  findOne("#tree-layers").style.display = "none";
+  const empty = !forest.run || !forest.groups.length;
+  findOne("#tree-layout").style.display = empty ? "none" : "";
+  findOne("#tree-empty").style.display = empty ? "" : "none";
+  if(empty){
+    drawTreePicks([]);
+    findOne("#tree-empty").innerHTML = "<h2>" + (forest.run ? "No relations yet" : "Choose a model") + "</h2>"
+      + (forest.run ? "" : "<p>Then pick one of its relations in the next menu to see its tree.</p>");
+    return;
+  }
+
+  const groups = treeGroupsShown();
+  if(!treeGroupChosen() && groups.length){
+    forest.chosen = groups[0].id;
+  }
+  drawTreePicks(groups);
+  drawTreeStage();
+}
+
+function drawTreeStage(){
+  const group = treeGroupChosen();
+  if(!group){
+    findOne("#tree").innerHTML = '<div class="empty-state"><h2>Pick a relation</h2></div>';
+    return;
+  }
+  const groups = treeGroupsShown();
+  const place = groups.indexOf(group);
+  const before = findOne("#tree .tree-stage-body");
+  const kept = before && forest.drawn === group.id ? [before.scrollLeft, before.scrollTop] : null;
+  findOne("#tree").innerHTML = '<section class="tree-stage"><div class="tree-stage-head">'
+    + '<span class="tree-name">' + escapeHtml(group.name) + "</span>"
+    + '<span class="tree-count">' + treeGroupCount(group) + "</span>" + treeGroupStages(group)
+    + '<button class="btn" data-step="-1"' + (place > 0 ? "" : " disabled") + ">&#8592; Previous</button>"
+    + '<button class="btn" data-step="1"' + (place >= 0 && place < groups.length - 1 ? "" : " disabled")
+    + ">Next &#8594;</button>" + treeZoomMarkup()
+    + '<button class="btn' + (document.body.classList.contains("tree-focus") ? " active" : "")
+    + '" data-focus="1" title="Show only the tree (Esc to leave)">'
+    + (document.body.classList.contains("tree-focus") ? "Exit focus" : "Only the tree") + "</button>"
+    + '<button class="btn" data-download="1" title="Save every relation of this run as a standalone HTML page, like this tab">Download HTML</button></div>'
+    + (group.stages.size ? '<div class="tree-legend"><span><i class="final"></i>Final relation</span>'
+        + '<span><i class="merged"></i>Intermediate merge</span>'
+        + '<span><i class="start"></i>Starting occurrence</span></div>' : "")
+    + '<div class="tree-stage-body"><div class="tree-forest" style="zoom:' + forest.zoom + '">'
+    + treeNodeMarkup(group.root) + "</div></div></section>";
+
+  // A refresh of the same tree keeps where it was dragged to; a new tree opens on its root.
+  const body = findOne("#tree .tree-stage-body");
+  forest.drawn = group.id;
+  if(kept){
+    [body.scrollLeft, body.scrollTop] = kept;
+  }
+  else {
+    centerTreeRoot(body);
+  }
+}
+
+function centerTreeRoot(body){
+  const root = body.querySelector(".tree-forest > .tree-item > .tree-card");
+  if(!root){
+    return;
+  }
+  const frame = body.getBoundingClientRect();
+  const card = root.getBoundingClientRect();
+  body.scrollTop += card.top - frame.top - (body.clientHeight - card.height) / 2;
+  // Centre the drawing across, unless that would push the root out of the left edge.
+  const spare = body.scrollWidth - body.clientWidth;
+  body.scrollLeft = Math.max(0, Math.min(spare / 2, card.left - frame.left - 24));
+}
+
+const TREE_ZOOM_MIN = 0.1;
+const TREE_ZOOM_MAX = 3;
+const TREE_ZOOM_STEP = 1.2;
+const MAGNIFIER = '<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/>';
+
+function treeZoomMarkup(){
+  return '<div class="segment tree-zoom">'
+    + '<button data-zoom="out" title="Zoom out (mouse wheel)">' + MAGNIFIER + '<path d="M7 10h6"/></svg></button>'
+    + '<button data-zoom="reset" title="Back to 100%">' + Math.round(forest.zoom * 100) + "%</button>"
+    + '<button data-zoom="in" title="Zoom in (mouse wheel)">' + MAGNIFIER + '<path d="M7 10h6M10 7v6"/></svg></button>'
+    + '<button data-zoom="fit" title="Fit the whole tree on screen">Fit</button></div>';
+}
+
+// Zooms the drawing keeping the point under (x, y) — the centre of the view by default — in place.
+function zoomTree(zoom, x, y){
+  const body = findOne("#tree .tree-stage-body");
+  const drawing = body && body.querySelector(".tree-forest");
+  zoom = Math.min(TREE_ZOOM_MAX, Math.max(TREE_ZOOM_MIN, zoom));
+  if(!drawing || zoom === forest.zoom){
+    return;
+  }
+  const frame = body.getBoundingClientRect();
+  x = x === undefined ? frame.left + body.clientWidth / 2 : x;
+  y = y === undefined ? frame.top + body.clientHeight / 2 : y;
+  const before = drawing.getBoundingClientRect();
+  const ratio = zoom / forest.zoom;
+  forest.zoom = zoom;
+  drawing.style.zoom = zoom;
+  const after = drawing.getBoundingClientRect();
+  body.scrollLeft += after.left + (x - before.left) * ratio - x;
+  body.scrollTop += after.top + (y - before.top) * ratio - y;
+  findOne('#tree [data-zoom="reset"]').textContent = Math.round(zoom * 100) + "%";
+}
+
+function fitTree(){
+  const body = findOne("#tree .tree-stage-body");
+  const drawing = body && body.querySelector(".tree-forest");
+  if(!drawing){
+    return;
+  }
+  const size = drawing.getBoundingClientRect();
+  const width = size.width / forest.zoom;
+  const height = size.height / forest.zoom;
+  zoomTree(Math.min(1, body.clientWidth / width, body.clientHeight / height));
+  centerTreeRoot(body);
+}
+
+findOne("#tree").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-zoom]");
+  if(!button){
+    return;
+  }
+  event.stopPropagation();
+  const action = button.dataset.zoom;
+  if(action === "fit"){
+    fitTree();
+  }
+  else {
+    zoomTree(action === "in" ? forest.zoom * TREE_ZOOM_STEP
+             : action === "out" ? forest.zoom / TREE_ZOOM_STEP : 1);
+  }
+});
+// The wheel zooms around the pointer, in proportion to how far it turns, so a touchpad
+// gives fine steps and a mouse notch about 15%; dragging is what moves the drawing.
+const TREE_WHEEL_RATE = 0.0015;
+findOne("#tree").addEventListener("wheel", (event) => {
+  if(!event.target.closest(".tree-stage-body")){
+    return;
+  }
+  event.preventDefault();
+  const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1);
+  zoomTree(forest.zoom * Math.exp(-Math.max(-300, Math.min(300, delta)) * TREE_WHEEL_RATE),
+           event.clientX, event.clientY);
+}, {passive: false});
+
+// Focus mode hides everything around the drawing; only its own head, with the way back, stays.
+function focusTree(on){
+  document.body.classList.toggle("tree-focus", on);
+  const button = findOne("#tree [data-focus]");
+  if(button){
+    button.textContent = on ? "Exit focus" : "Only the tree";
+    button.classList.toggle("active", on);
+  }
+}
+findOne("#tree").addEventListener("click", (event) => {
+  if(event.target.closest("[data-focus]")){
+    event.stopPropagation();
+    focusTree(!document.body.classList.contains("tree-focus"));
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if(event.key === "Escape" && document.body.classList.contains("tree-focus")){
+    focusTree(false);
+  }
+});
+
+// Pressing anywhere on the drawing and moving drags it; a press that barely moves stays a click.
+const treeDrag = {body: null, x: 0, y: 0, left: 0, top: 0, moved: false};
+findOne("#tree").addEventListener("pointerdown", (event) => {
+  const body = event.target.closest(".tree-stage-body");
+  if(!body || event.button !== 0 || event.pointerType !== "mouse"
+     || event.target.closest("button, a, input, select, textarea")){
+    return;
+  }
+  Object.assign(treeDrag, {body, x: event.clientX, y: event.clientY,
+                           left: body.scrollLeft, top: body.scrollTop, moved: false});
+});
+window.addEventListener("pointermove", (event) => {
+  if(!treeDrag.body){
+    return;
+  }
+  const dx = event.clientX - treeDrag.x;
+  const dy = event.clientY - treeDrag.y;
+  if(!treeDrag.moved){
+    if(Math.hypot(dx, dy) < 5){
+      return;
+    }
+    treeDrag.moved = true;
+    treeDrag.body.classList.add("panning");
+    window.getSelection().removeAllRanges();
+  }
+  treeDrag.body.scrollLeft = treeDrag.left - dx;
+  treeDrag.body.scrollTop = treeDrag.top - dy;
+});
+window.addEventListener("pointerup", () => {
+  if(treeDrag.body){
+    treeDrag.body.classList.remove("panning");
+    treeDrag.body = null;
+  }
+});
+findOne("#tree").addEventListener("click", (event) => {
+  if(treeDrag.moved){
+    treeDrag.moved = false;
+    event.stopPropagation();
+  }
+}, true);
+
+function chooseTree(identifier){
+  forest.chosen = identifier;
+  findOne("#tree-pick").value = String(identifier);
+  drawTreeStage();
+}
+
+// The second menu: the relations of the chosen model, one tree each.
+function drawTreePicks(groups){
+  const select = findOne("#tree-pick");
+  select.disabled = !groups.length;
+  select.innerHTML = groups.length ? groups.map(treePickMarkup).join("")
+    : '<option value="">' + (!forest.run ? "Choose a model first"
+                              : forest.groups.length ? "Nothing matches" : "No relations yet") + "</option>";
+  select.value = groups.some(group => group.id === forest.chosen) ? String(forest.chosen) : "";
+}
+
+function treeGroupCount(group){
+  if(!group.stages.size){
+    return "1 occurrence · not merged";
+  }
+  return group.occurrences + " occurrences merged";
+}
+
+function treeGroupStages(group){
+  return ["merge", "disambiguate", "merge_global", "align"].filter(stage => group.stages.has(stage))
+    .map(stage => '<span class="tag stage-' + stage + '">' + stage + "</span>").join("");
+}
+
+function treePickMarkup(group){
+  const verdict = (group.root.verification || {}).status;
+  return '<option value="' + group.id + '">' + escapeHtml(group.name)
+    + " (" + (group.stages.size ? group.occurrences + " merged" : "1 occurrence") + ")"
+    + (verdict === "rejected" ? " · rejected" : "") + "</option>";
+}
+
+function treeExampleParts(node){
+  const parts = String(node.usage_example || "").split("|").map(part => part.trim());
+  return parts.length === 3 ? parts : null;
+}
+
+function treeExampleText(node){
+  const parts = treeExampleParts(node);
+  return parts ? parts[0] + " → " + parts[2] : String(node.usage_example || "");
+}
+
+function treeNodeTag(node){
+  if(!node.before.length){
+    return node.action === "entered" ? '<span class="tag">untracked</span>' : "";
+  }
+  return '<span class="tag stage-' + escapeHtml(node.stage) + '">' + escapeHtml(node.stage) + "</span>";
+}
+
+// What verify judged the relation, ontological or syntactic, on every node it classified;
+// align copies the verdict onto the node it adds.
+function treeVerdictTag(node){
+  const verdict = (node.verification || {}).verdict;
+  if(verdict !== "ontological" && verdict !== "syntactic"){
+    return "";
+  }
+  return '<span class="tag kind kind-' + verdict + '" title="Judged ' + verdict
+    + ' by the verify stage">' + verdict + "</span>";
+}
+
+function treeNodeKind(node){
+  if(!node.before.length){
+    return "start";
+  }
+  return forest.parents.has(node.id) ? "merged" : "final";
+}
+
+function treeNodeMarkup(node){
+  const inner = node.before.length > 0;
+  const shown = forest.shown.has(node.id);
+  return '<div class="tree-item' + (inner && !forest.closed.has(node.id) ? " open" : "")
+    + (shown ? " shown" : "") + '" data-node="' + node.id + '">'
+    + '<div class="tree-card ' + treeNodeKind(node) + '"><div class="tree-row">'
+    + '<span class="tree-name">' + escapeHtml(node.name) + "</span>"
+    + treeVerdictTag(node) + treeNodeTag(node)
+    + (inner ? '<span class="tree-toggle" data-twist="1" data-count="' + node.before.length + '"></span>' : "")
+    + (node.relation_type ? '<span class="tree-class" title="Class">' + escapeHtml(node.relation_type) + "</span>" : "")
+    + '<span class="tree-text">' + escapeHtml(treeExampleText(node)) + "</span></div>"
+    + '<div class="tree-fields">' + (shown ? treeFieldsMarkup(node) : "") + "</div></div>"
+    + (inner ? '<ul class="tree-kids">'
+               + node.before.map(child => "<li>" + treeNodeMarkup(child) + "</li>").join("") + "</ul>" : "")
+    + "</div>";
+}
+
+function treeFieldValueMarkup(node, key){
+  const parts = key === "usage_example" && treeExampleParts(node);
+  if(parts){
+    return '<div class="triple"><span>' + escapeHtml(parts[0]) + "</span><em>" + escapeHtml(parts[1])
+      + "</em><span>" + escapeHtml(parts[2]) + "</span></div>";
+  }
+  if(key === "query_text"){
+    return "<p>" + chunkMarkup(node.query_text, node.evidence) + "</p>";
+  }
+  return "<p>" + escapeHtml(node[key]) + "</p>";
+}
+
+// The argument the model wrote for a field when it wrote the field; the chunk is not
+// argued for, it is what it argued from.
+function treeRationale(node, key){
+  const rationale = node.rationale;
+  return rationale && typeof rationale === "object" && typeof rationale[key] === "string" ? rationale[key] : "";
+}
+
+function treeFieldsMarkup(node){
+  return TREE_FIELDS.filter(([key]) => node[key]).map(([key, label]) => {
+    const why = treeRationale(node, key);
+    return '<div class="tree-field"><h5>' + label
+      + (why ? '<button class="why" data-why="1" title="Why the model wrote this">i</button>' : "") + "</h5>"
+      + (why ? '<div class="why-text"><b>Model\'s reasoning</b>' + escapeHtml(why) + "</div>" : "")
+      + treeFieldValueMarkup(node, key) + "</div>";
+  }).join("")
+    + (node.alignment ? '<div class="tree-field"><h5>Alignment</h5>' + alignmentMarkup(node.alignment) + "</div>" : "");
+}
+
+findOne("#tree").addEventListener("click", (event) => {
+  const why = event.target.closest("[data-why]");
+  if(why){
+    event.stopPropagation();
+    why.closest(".tree-field").classList.toggle("why-open");
+  }
+});
+
+findOne("#tree").addEventListener("click", (event) => {
+  if(event.target.closest("[data-download]")){
+    event.stopPropagation();
+    if(forest.groups.length){
+      downloadTreePage();
+    }
+  }
+});
+
+// The downloaded page: the Tree tab on its own, with every relation of the run. A menu picks
+// the relation, one tree at a time, drawn from markup written here with every node open and
+// its fields ready to be shown; the tree rules of this stylesheet come along.
+const TREE_EXPORT_STYLE = /\.tree-|\.triple|\.tag\b|\.why|\.segment|\.btn\b|^:root/;
+
+function treeExportStyles(){
+  const rules = [];
+  Array.from(document.styleSheets).forEach(sheet => {
+    let list = [];
+    try{
+      list = Array.from(sheet.cssRules);
+    }catch(error){
+      return;
+    }
+    list.forEach(rule => {
+      if(rule.selectorText && TREE_EXPORT_STYLE.test(rule.selectorText)
+         && !/body\[|#|\.tree-(top|help|layout|list|pick)/.test(rule.selectorText)){
+        rules.push(rule.cssText);
+      }
+    });
+  });
+  return rules.join("\n");
+}
+
+function treeExportNodeMarkup(node){
+  const inner = node.before.length > 0;
+  return '<div class="tree-item' + (inner ? " open" : "") + '">'
+    + '<div class="tree-card ' + treeNodeKind(node) + '"><div class="tree-row">'
+    + '<span class="tree-name">' + escapeHtml(node.name) + "</span>"
+    + treeVerdictTag(node) + treeNodeTag(node)
+    + (inner ? '<span class="tree-toggle" data-twist="1" data-count="' + node.before.length + '"></span>' : "")
+    + (node.relation_type ? '<span class="tree-class">' + escapeHtml(node.relation_type) + "</span>" : "")
+    + '<span class="tree-text">' + escapeHtml(treeExampleText(node)) + "</span></div>"
+    + '<div class="tree-fields">' + treeFieldsMarkup(node) + "</div></div>"
+    + (inner ? '<ul class="tree-kids">'
+               + node.before.map(child => "<li>" + treeExportNodeMarkup(child) + "</li>").join("") + "</ul>" : "")
+    + "</div>";
+}
+
+// Runs inside the downloaded page, which has nothing else: it is written out with toString().
+function treeExportScript(){
+  const groups = JSON.parse(document.getElementById("tree-data").textContent);
+  const state = {chosen: groups.length ? groups[0].id : null, zoom: 1, onlyMerged: false, drawn: null};
+  const pick = document.getElementById("pick");
+  const search = document.getElementById("search");
+  const body = document.querySelector(".tree-stage-body");
+  const drawing = document.querySelector(".tree-stage-body .tree-forest");
+  const ZOOM_MIN = 0.1, ZOOM_MAX = 3, ZOOM_STEP = 1.2, WHEEL_RATE = 0.0015;
+
+  function shownGroups(){
+    const words = search.value.trim().toLowerCase();
+    return groups.filter(group => (!state.onlyMerged || group.merged)
+      && (!words || group.words.some(word => word.includes(words))));
+  }
+
+  function chosenGroup(){
+    return groups.find(group => group.id === state.chosen) || null;
+  }
+
+  function drawPicks(list){
+    pick.innerHTML = "";
+    if(!list.length){
+      pick.add(new Option(groups.length ? "Nothing matches" : "No relations", ""));
+    }
+    list.forEach(group => pick.add(new Option(group.label, String(group.id))));
+    pick.disabled = !list.length;
+    pick.value = list.some(group => group.id === state.chosen) ? String(state.chosen) : "";
+  }
+
+  function centerRoot(){
+    const root = drawing.querySelector(".tree-item > .tree-card");
+    if(!root){
+      return;
+    }
+    const frame = body.getBoundingClientRect();
+    const card = root.getBoundingClientRect();
+    body.scrollTop += card.top - frame.top - (body.clientHeight - card.height) / 2;
+    const spare = body.scrollWidth - body.clientWidth;
+    body.scrollLeft = Math.max(0, Math.min(spare / 2, card.left - frame.left - 24));
+  }
+
+  function drawStage(){
+    const group = chosenGroup();
+    const list = shownGroups();
+    const place = list.indexOf(group);
+    document.getElementById("stage-name").textContent = group ? group.name : "Pick a relation";
+    document.getElementById("stage-count").textContent = group ? group.count : "";
+    document.getElementById("stage-tags").innerHTML = group ? group.tags : "";
+    document.querySelector('[data-step="-1"]').disabled = !(place > 0);
+    document.querySelector('[data-step="1"]').disabled = !(place >= 0 && place < list.length - 1);
+    document.querySelector(".tree-legend").style.display = group && group.merged ? "" : "none";
+    if(!group){
+      drawing.innerHTML = "";
+      state.drawn = null;
+      return;
+    }
+    if(state.drawn !== group.id){
+      drawing.innerHTML = group.html;
+      state.drawn = group.id;
+      centerRoot();
+    }
+  }
+
+  function draw(){
+    const list = shownGroups();
+    if(!list.some(group => group.id === state.chosen) && list.length){
+      state.chosen = list[0].id;
+    }
+    drawPicks(list);
+    drawStage();
+  }
+
+  function choose(identifier){
+    state.chosen = identifier;
+    pick.value = String(identifier);
+    drawStage();
+  }
+
+  function zoomTo(zoom, x, y){
+    zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoom));
+    if(zoom === state.zoom){
+      return;
+    }
+    const frame = body.getBoundingClientRect();
+    x = x === undefined ? frame.left + body.clientWidth / 2 : x;
+    y = y === undefined ? frame.top + body.clientHeight / 2 : y;
+    const before = drawing.getBoundingClientRect();
+    const ratio = zoom / state.zoom;
+    state.zoom = zoom;
+    drawing.style.zoom = zoom;
+    const after = drawing.getBoundingClientRect();
+    body.scrollLeft += after.left + (x - before.left) * ratio - x;
+    body.scrollTop += after.top + (y - before.top) * ratio - y;
+    document.querySelector('[data-zoom="reset"]').textContent = Math.round(zoom * 100) + "%";
+  }
+
+  function fit(){
+    const size = drawing.getBoundingClientRect();
+    zoomTo(Math.min(1, body.clientWidth / (size.width / state.zoom), body.clientHeight / (size.height / state.zoom)));
+    centerRoot();
+  }
+
+  pick.addEventListener("change", () => {
+    if(pick.value !== ""){
+      choose(Number(pick.value));
+    }
+  });
+  let typing = null;
+  search.addEventListener("input", () => {
+    clearTimeout(typing);
+    typing = setTimeout(draw, 200);
+  });
+  document.getElementById("merged").addEventListener("click", (event) => {
+    state.onlyMerged = !state.onlyMerged;
+    event.currentTarget.classList.toggle("active", state.onlyMerged);
+    draw();
+  });
+
+  const drag = {on: false, x: 0, y: 0, left: 0, top: 0, moved: false};
+  body.addEventListener("pointerdown", (event) => {
+    if(event.button !== 0 || event.pointerType !== "mouse" || event.target.closest("button, a, input, select")){
+      return;
+    }
+    Object.assign(drag, {on: true, x: event.clientX, y: event.clientY,
+                         left: body.scrollLeft, top: body.scrollTop, moved: false});
+  });
+  window.addEventListener("pointermove", (event) => {
+    if(!drag.on){
+      return;
+    }
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if(!drag.moved){
+      if(Math.hypot(dx, dy) < 5){
+        return;
+      }
+      drag.moved = true;
+      body.classList.add("panning");
+      window.getSelection().removeAllRanges();
+    }
+    body.scrollLeft = drag.left - dx;
+    body.scrollTop = drag.top - dy;
+  });
+  window.addEventListener("pointerup", () => {
+    drag.on = false;
+    body.classList.remove("panning");
+  });
+  body.addEventListener("wheel", (event) => {
+    event.preventDefault();
+    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1);
+    zoomTo(state.zoom * Math.exp(-Math.max(-300, Math.min(300, delta)) * WHEEL_RATE), event.clientX, event.clientY);
+  }, {passive: false});
+
+  document.addEventListener("click", (event) => {
+    if(drag.moved){
+      drag.moved = false;
+      return;
+    }
+    const step = event.target.closest("[data-step]");
+    if(step){
+      const list = shownGroups();
+      const next = list[list.indexOf(chosenGroup()) + Number(step.dataset.step)];
+      if(next){
+        choose(next.id);
+      }
+      return;
+    }
+    const zoom = event.target.closest("[data-zoom]");
+    if(zoom){
+      const action = zoom.dataset.zoom;
+      if(action === "fit"){
+        fit();
+      }
+      else {
+        zoomTo(action === "in" ? state.zoom * ZOOM_STEP : action === "out" ? state.zoom / ZOOM_STEP : 1);
+      }
+      return;
+    }
+    const why = event.target.closest("[data-why]");
+    if(why){
+      why.closest(".tree-field").classList.toggle("why-open");
+      return;
+    }
+    const all = event.target.closest("[data-all]");
+    if(all){
+      const action = all.dataset.all;
+      drawing.querySelectorAll(".tree-item").forEach(item => {
+        if(action === "open" || action === "close"){
+          if(item.querySelector(":scope > .tree-kids")){
+            item.classList.toggle("open", action === "open");
+          }
+        }
+        else {
+          item.classList.toggle("shown", action === "show");
+        }
+      });
+      return;
+    }
+    const row = event.target.closest(".tree-row");
+    if(!row){
+      return;
+    }
+    const item = row.closest(".tree-item");
+    if(event.target.closest("[data-twist]")){
+      item.classList.toggle("open");
+    }
+    else {
+      item.classList.toggle("shown");
+    }
+  });
+
+  draw();
+}
+
+function buildTreePage(){
+  const run = (forest.runs || []).find(entry => entry.name === forest.run);
+  const source = run ? run.label : forest.run;
+  const title = source + " — relation trees";
+  const data = forest.groups.map(group => ({
+    id: group.id,
+    name: group.name,
+    label: group.name + " (" + (group.stages.size ? group.occurrences + " merged" : "1 occurrence") + ")"
+      + ((group.root.verification || {}).status === "rejected" ? " · rejected" : ""),
+    count: treeGroupCount(group) + (group.root.relation_type ? " · " + group.root.relation_type : ""),
+    tags: treeGroupStages(group),
+    merged: group.stages.size > 0,
+    words: Array.from(group.words),
+    html: treeExportNodeMarkup(group.root)
+  }));
+  // Inside a script element, "<" is written escaped so no markup in the data can close it.
+  const json = JSON.stringify(data).replace(/</g, "\\u003c");
+  return "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\" />\n"
+    + '<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n'
+    + "<title>" + escapeHtml(title) + "</title>\n<style>\n" + treeExportStyles() + "\n"
+    + "*{box-sizing:border-box}\n"
+    + "html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.45}\n"
+    + "body{display:flex;flex-direction:column;overflow:hidden}\n"
+    + ".page-head{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:12px 16px 8px}\n"
+    + ".page-head h1{margin:0 6px 0 0;font-size:18px;font-weight:600}\n"
+    + ".page-head .meta{flex:1;font-size:12.5px;color:var(--text-faint)}\n"
+    + "input[type=search],select{font:inherit;font-size:13px;padding:6px 9px;border:1px solid var(--border);"
+    + "border-radius:var(--radius-sm);background:var(--bg-soft);color:var(--text)}\n"
+    + "input:focus,select:focus{outline:none;border-color:var(--accent)}\n"
+    + "#pick{flex:0 1 420px;min-width:180px;max-width:100%}\n"
+    + "#search{flex:0 1 260px;min-width:140px}\n"
+    + ".tree-stage{flex:1;min-height:0;margin:0 16px 12px}\n"
+    + "@media (max-width:760px){.page-head{padding:10px 12px 8px}.tree-stage{margin:0 8px 8px}}\n"
+    + "</style>\n</head>\n<body>\n"
+    + '<header class="page-head"><h1>Relation trees</h1>'
+    + '<select id="pick" title="Relation whose tree is shown"></select>'
+    + '<input type="search" id="search" placeholder="Search a relation name…" />'
+    + '<button class="btn" id="merged">Only merged</button>'
+    + '<span class="meta">' + escapeHtml([source, forest.groups.length + " relations"].join(" · "))
+    + " · saved " + escapeHtml(new Date().toLocaleString()) + "</span></header>\n"
+    + '<section class="tree-stage"><div class="tree-stage-head">'
+    + '<span class="tree-name" id="stage-name"></span><span class="tree-count" id="stage-count"></span>'
+    + '<span id="stage-tags"></span>'
+    + '<button class="btn" data-step="-1">&#8592; Previous</button><button class="btn" data-step="1">Next &#8594;</button>'
+    + '<div class="segment tree-zoom">'
+    + '<button data-zoom="out" title="Zoom out (mouse wheel)">' + MAGNIFIER + '<path d="M7 10h6"/></svg></button>'
+    + '<button data-zoom="reset" title="Back to 100%">100%</button>'
+    + '<button data-zoom="in" title="Zoom in (mouse wheel)">' + MAGNIFIER + '<path d="M7 10h6M10 7v6"/></svg></button>'
+    + '<button data-zoom="fit" title="Fit the whole tree on screen">Fit</button></div>'
+    + '<div class="segment"><button data-all="open">Expand all</button><button data-all="close">Collapse all</button></div>'
+    + '<div class="segment"><button data-all="show">Show fields</button><button data-all="hide">Hide fields</button></div></div>'
+    + '<div class="tree-legend"><span><i class="final"></i>Final relation</span>'
+    + '<span><i class="merged"></i>Intermediate merge</span>'
+    + '<span><i class="start"></i>Starting occurrence</span></div>'
+    + '<div class="tree-stage-body"><div class="tree-forest"></div></div></section>\n'
+    + '<script type="application/json" id="tree-data">' + json + "<\/script>\n"
+    + "<script>(" + treeExportScript.toString() + ")();<\/script>\n</body>\n</html>\n";
+}
+
+function downloadTreePage(){
+  const page = buildTreePage();
+  const base = String(forest.run).replace(/\.json$/i, "")
+    .replace(/[^\w.-]+/g, "_").replace(/_+/g, "_").slice(0, 120);
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([page], {type: "text/html;charset=utf-8"}));
+  link.download = "trees_" + base + ".html";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+findOne("#tree").addEventListener("click", (event) => {
+  const step = event.target.closest("[data-step]");
+  if(step){
+    const groups = treeGroupsShown();
+    const next = groups[groups.indexOf(treeGroupChosen()) + Number(step.dataset.step)];
+    if(next){
+      chooseTree(next.id);
+    }
+    return;
+  }
+
+  const row = event.target.closest(".tree-row");
+  if(!row){
+    return;
+  }
+  const item = row.closest(".tree-item");
+  const identifier = Number(item.dataset.node);
+
+  if(event.target.closest("[data-twist]")){
+    if(item.classList.toggle("open")){
+      forest.closed.delete(identifier);
+    }
+    else {
+      forest.closed.add(identifier);
+    }
+    return;
+  }
+
+  if(item.classList.toggle("shown")){
+    forest.shown.add(identifier);
+    item.querySelector(":scope > .tree-card > .tree-fields").innerHTML = treeFieldsMarkup(forest.nodes.get(identifier));
+  }
+  else {
+    forest.shown.delete(identifier);
+  }
+});
+
+// The set of relations each stage left: R0 the occurrences, R1 after merge, the clusters K,
+// R2 after disambiguate, R3 after merge_global, what verify kept, and A, the same relations
+// aligned to the top-level ontology. A stage still running
+// shows its working set as it stands — every relation no merge has absorbed yet.
+const LAYERS = [
+  {key: "extract", set: "R\u2080", about: "Every occurrence the model read in the papers."},
+  {key: "merge", set: "R\u2081", about: "Relations of the same class with similar names, merged by the model."},
+  {key: "cluster", set: "K", about: "Relations grouped by the meaning of their description and definition; nothing is merged here."},
+  {key: "disambiguate", set: "R\u2082", about: "Inside each cluster, the relations of each type read in batches of ten: the model lists the ones that denote different relations, and they stay; the discarded ones follow, each folded in the tree under the kept relation closest to it."},
+  {key: "merge_global", set: "R\u2083", about: "One relation per name, across every class."},
+  {key: "verify", set: "V", about: "The relations judged consistent, ontological or syntactic; the rejected ones are listed after them."},
+  {key: "align", set: "A", about: "The kept relations, each aligned to a relation and to classes of the top-level ontology; none is dropped here."}
+];
+const LAYER_ROWS = 300;
+
+function layerState(key){
+  if(key === forest.stage && !forest.finished && forest.tracked){
+    return "running";
+  }
+  if(forest.layers[key]){
+    return key === "extract" && !forest.tracked ? "so far" : "done";
+  }
+  return "pending";
+}
+
+function layerRoots(){
+  return forest.groups.map(group => group.id);
+}
+
+function layerIds(key){
+  const state = layerState(key);
+  if(state === "running"){
+    return layerRoots();
+  }
+  const layer = forest.layers[key];
+  return layer ? (layer.ids || []).filter(identifier => forest.nodes.has(identifier)) : [];
+}
+
+function layerSize(node){
+  if(forest.sizes.has(node.id)){
+    return forest.sizes.get(node.id);
+  }
+  const size = node.before.length ? node.before.reduce((total, child) => total + layerSize(child), 0) : 1;
+  forest.sizes.set(node.id, size);
+  return size;
+}
+
+function layerChooseDefault(){
+  if(LAYERS.some(layer => layer.key === forest.layer && layerState(layer.key) !== "pending")){
+    return;
+  }
+  const running = LAYERS.find(layer => layerState(layer.key) === "running");
+  const done = LAYERS.filter(layer => layerState(layer.key) !== "pending");
+  forest.layer = running ? running.key : (done.length ? done[done.length - 1].key : "");
+}
+
+function layerChipMarkup(layer){
+  const state = layerState(layer.key);
+  const size = state === "pending" ? "" : layerIds(layer.key).length;
+  const shown = state === "running" ? "running" : (state === "so far" ? "so far" : "");
+  return '<button class="layer-chip ' + state.replace(" ", "-") + (forest.layer === layer.key ? " chosen" : "")
+    + '" data-layer="' + layer.key + '"' + (state === "pending" ? " disabled" : "")
+    + ' title="' + escapeHtml(layer.about) + '">'
+    + '<span class="layer-top"><b>' + layer.set + "</b>"
+    + '<span class="layer-size">' + (state === "pending" ? "" : size) + "</span></span>"
+    + '<span class="layer-stage">' + layer.key + (shown ? " · " + shown : "") + "</span></button>";
+}
+
+function layerMatches(node, search){
+  return !search || [node.name, node.relation_type, node.usage_example]
+    .some(value => String(value || "").toLowerCase().includes(search));
+}
+
+function layerRowMarkup(node, withReason){
+  const parts = treeExampleParts(node);
+  const verdict = node.verification || {};
+  return '<tr data-node="' + node.id + '" title="' + escapeHtml(parts ? parts[0] + " \u2192 " + parts[2] : "")
+    + '"><td class="tree-name">' + escapeHtml(node.name) + "</td>"
+    + "<td>" + escapeHtml(node.relation_type || "") + "</td>"
+    + '<td class="num">' + layerSize(node) + "</td>"
+    + (withReason ? '<td class="why">' + escapeHtml(verdict.rejected_because || "") + "</td>" : "")
+    + "</tr>";
+}
+
+function layerTableMarkup(identifiers, search, withReason){
+  const nodes = identifiers.map(identifier => forest.nodes.get(identifier))
+    .filter(node => node && layerMatches(node, search));
+  if(!nodes.length){
+    return '<div class="layer-more">' + (search ? "Nothing matches the search." : "Empty.") + "</div>";
+  }
+  return '<div class="layer-scroll"><table class="layer-table"><thead><tr><th>Name</th><th>Class</th>'
+    + '<th class="num">Occurrences</th>'
+    + (withReason ? "<th>Rejected because</th>" : "") + "</tr></thead><tbody>"
+    + nodes.slice(0, LAYER_ROWS).map(node => layerRowMarkup(node, withReason)).join("")
+    + "</tbody></table></div>"
+    + (nodes.length > LAYER_ROWS ? '<div class="layer-more">' + (nodes.length - LAYER_ROWS)
+       + " more — search to narrow the list.</div>" : "");
+}
+
+function layerGroupMarkup(title, note, identifiers, search, withReason, open){
+  return '<details class="layer-group"' + (open || search ? " open" : "") + "><summary>" + escapeHtml(title)
+    + "<span>" + escapeHtml(note) + "</span></summary>"
+    + layerTableMarkup(identifiers, search, withReason) + "</details>";
+}
+
+function layerBodyMarkup(layer, search){
+  const state = layerState(layer.key);
+  const kept = forest.layers[layer.key] || {};
+  const identifiers = layerIds(layer.key);
+  let body;
+  if(layer.key === "cluster" && state === "done" && kept.clusters){
+    const clusters = Object.entries(kept.clusters)
+      .map(([name, members]) => [name, members.filter(identifier => forest.nodes.has(identifier))])
+      .sort((first, second) => second[1].length - first[1].length);
+    body = clusters.map(([name, members]) =>
+      layerGroupMarkup("K" + name, members.length + " relations", members, search, false)).join("")
+      + layerGroupMarkup("Isolated", (kept.isolated || []).length + " relations",
+                         kept.isolated || [], search, false);
+  }
+  else if(layer.key === "disambiguate" && state === "done" && kept.discarded){
+    body = layerGroupMarkup("Kept", identifiers.length + " relations", identifiers, search, false, true)
+      + layerGroupMarkup("Discarded", kept.discarded.length + " relations", kept.discarded, search, false);
+  }
+  else if(layer.key === "verify" && state === "done" && kept.rejected){
+    body = layerGroupMarkup("Kept", identifiers.length + " relations", identifiers, search, false, true)
+      + layerGroupMarkup("Rejected", kept.rejected.length + " relations", kept.rejected, search, true);
+  }
+  else {
+    body = layerTableMarkup(identifiers, search, false);
+  }
+  return '<div class="layer-body"><div class="layer-head"><h3>' + layer.set + " \u00b7 " + layer.key
+    + "</h3><p>" + escapeHtml(state === "running" ? "Running — the working set as it stands." : layer.about)
+    + "</p></div>" + body + "</div>";
+}
+
+function drawLayers(){
+  const box = findOne("#tree-layers");
+  const empty = !forest.run || !forest.nodes.size;
+  findOne("#tree-empty").style.display = empty ? "" : "none";
+  box.style.display = empty ? "none" : "";
+  if(empty){
+    findOne("#tree-empty").innerHTML = "<h2>" + (forest.run ? "No relations yet" : "Choose a model") + "</h2>";
+    return;
+  }
+  layerChooseDefault();
+  const search = findOne("#tree-search").value.trim().toLowerCase();
+  const chosen = LAYERS.find(layer => layer.key === forest.layer);
+  box.innerHTML = '<div class="layer-flow">'
+    + LAYERS.map(layerChipMarkup).join('<span class="layer-arrow">\u2192</span>') + "</div>"
+    + (chosen ? layerBodyMarkup(chosen, search) : "");
+}
+
+function openNodeTree(identifier){
+  let root = identifier;
+  while(forest.parents.has(root)){
+    root = forest.parents.get(root).id;
+    forest.closed.delete(root);
+  }
+  forest.shown.add(identifier);
+  forest.view = "trees";
+  findAll("#tree-view button").forEach(button => button.classList.toggle("active", button.dataset.view === "trees"));
+  findOne("#tree-search").value = "";
+  forest.chosen = root;
+  drawTree();
+}
+
+findOne("#tree-view").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-view]");
+  if(!button){
+    return;
+  }
+  forest.view = button.dataset.view;
+  findAll("#tree-view button").forEach(other => other.classList.toggle("active", other === button));
+  drawTree();
+});
+
+findOne("#tree-layers").addEventListener("click", (event) => {
+  const chip = event.target.closest(".layer-chip");
+  if(chip && !chip.disabled){
+    forest.layer = chip.dataset.layer;
+    drawLayers();
+    return;
+  }
+  const row = event.target.closest("tr[data-node]");
+  if(row){
+    openNodeTree(Number(row.dataset.node));
+  }
+});
+
+findOne("#tree-pick").addEventListener("change", (event) => {
+  if(event.target.value !== ""){
+    chooseTree(Number(event.target.value));
+  }
+});
+
+findOne("#tree-run").addEventListener("change", (event) => {
+  forest.run = event.target.value;
+  forest.version = "";
+  forest.chosen = null;
+  forest.closed.clear();
+  forest.shown.clear();
+  loadTree();
+});
+findOne("#tree-search").addEventListener("input", debounce(drawTree, 200));
+findOne("#tree-merged").addEventListener("click", (event) => {
+  forest.onlyMerged = !forest.onlyMerged;
+  event.target.classList.toggle("active", forest.onlyMerged);
+  drawTree();
+});
+
+const exporting = {runs: [], chosen: new Set(), detail: false, delimiter: "comma",
+                   separate: false, loaded: false, columns: [], template: "model",
+                   phase: "after_align"};
+
+function exportQuery(){
+  const parameters = new URLSearchParams();
+  Array.from(exporting.chosen).forEach(name => parameters.append("runs", name));
+  parameters.set("detail", exporting.detail ? "1" : "0");
+  parameters.set("delimiter", exporting.delimiter);
+  parameters.set("separate", exporting.separate ? "1" : "0");
+  parameters.set("template", exporting.template);
+  parameters.set("phase", exporting.phase);
+  return parameters.toString();
+}
+
+async function loadExport(){
+  try{
+    const payload = await getJson("/api/export");
+    exporting.runs = payload.runs;
+    exporting.loaded = true;
+    exporting.columns = payload.base_columns.concat(payload.detail_columns);
+    findOne("#export-folder").textContent = payload.folder;
+    findOne("#export-columns").dataset.base = payload.base_columns.join(", ");
+    findOne("#export-columns").dataset.detail = exporting.columns.join(", ");
+    const known = new Set(payload.runs.map(run => run.name));
+    if(!exporting.chosen.size){
+      payload.runs.forEach(run => exporting.chosen.add(run.name));
+    }
+    else {
+      for(const name of Array.from(exporting.chosen)){
+        if(!known.has(name)){
+          exporting.chosen.delete(name);
+        }
+      }
+    }
+    renderExport();
+    refreshExportPreview();
+  }catch(error){
+    showMessage(findOne("#export-message"), error.message, "err");
+  }
+}
+
+function optionsNote(options){
+  const wanted = ["Backend", "Extraction unit", "RAG context", "Ontology classes",
+                  "Linguistic annotation", "Snippet reading"];
+  return wanted.filter(key => options && options[key])
+               .map(key => key + ": " + options[key]).join(" · ");
+}
+
+function renderExport(){
+  if(!exporting.runs.length){
+    findOne("#export-rows").innerHTML = '<tr><td colspan="5" class="hint" style="padding:18px 10px">'
+      + "No run has produced relations yet. Start one from the Terminal tab.</td></tr>";
+  }else{
+    findOne("#export-rows").innerHTML = exporting.runs.map(run => {
+      const note = optionsNote(run.options);
+      return '<tr class="export-run" data-run="' + escapeHtml(run.name) + '">'
+        + '<td class="col-check"><input type="checkbox" data-pick="' + escapeHtml(run.name) + '"'
+        + (exporting.chosen.has(run.name) ? " checked" : "") + "></td>"
+        + '<td><div class="export-name" title="' + escapeHtml(note) + '">' + escapeHtml(run.label) + "</div>"
+        + "</td>"
+        + "<td>" + run.count + "</td>"
+        + '<td><span class="tag' + (run.source === "raw" ? " raw" : "") + '">'
+        + (run.source === "raw" ? "raw (unfinished)" : "final") + "</span></td>"
+        + "<td>" + escapeHtml(formatDate(run.updated_at)) + "</td></tr>";
+    }).join("");
+
+    findOne("#export-rows").querySelectorAll("[data-pick]").forEach(box => {
+      box.addEventListener("click", (event) => event.stopPropagation());
+      box.addEventListener("change", () => {
+        if(box.checked){
+          exporting.chosen.add(box.dataset.pick);
+        }
+        else {
+          exporting.chosen.delete(box.dataset.pick);
+        }
+        afterExportChoice();
+      });
+    });
+    findOne("#export-rows").querySelectorAll(".export-run").forEach(row => {
+      row.addEventListener("click", () => {
+        const box = row.querySelector("[data-pick]");
+        box.checked = !box.checked;
+        box.dispatchEvent(new Event("change"));
+      });
+    });
+  }
+  updateExportSummary();
+}
+
+function updateExportSummary(){
+  const chosen = exporting.runs.filter(run => exporting.chosen.has(run.name));
+  const relations = chosen.reduce((total, run) => total + run.count, 0);
+  findOne("#export-summary").textContent = chosen.length
+    ? relations + " relation(s) from " + chosen.length + " model(s)"
+    : "No model selected";
+  findOne("#export-select-all").checked = chosen.length > 0 && chosen.length === exporting.runs.length;
+  findOne("#export-download").disabled = chosen.length === 0;
+  findOne("#export-save").disabled = chosen.length === 0;
+  const note = findOne("#export-columns");
+  findOne("#export-detail").title = (exporting.detail ? note.dataset.detail : note.dataset.base) || "";
+  findOne("#export-columns-note").textContent = exporting.detail
+    ? "The prompt sent and the answer that came back are in these rows. A cell longer than what a "
+      + "spreadsheet holds is cut and says so; the whole text stays in the JSON."
+    : "";
+}
+
+const refreshExportPreview = debounce(async () => {
+  if(!exporting.chosen.size){
+    findOne("#export-preview-shell").style.display = "none";
+    findOne("#export-preview-note").textContent = "";
+    return;
+  }
+  try{
+    const payload = await getJson("/api/export/preview?" + exportQuery());
+    findOne("#export-preview-head").innerHTML = "<tr>"
+      + payload.columns.map(column => "<th>" + escapeHtml(column) + "</th>").join("") + "</tr>";
+    findOne("#export-preview-rows").innerHTML = payload.rows.map(row =>
+      "<tr>" + row.map(cell => "<td>" + escapeHtml(cell) + "</td>").join("") + "</tr>").join("");
+    findOne("#export-preview-shell").style.display = payload.rows.length ? "" : "none";
+    findOne("#export-preview-note").textContent = payload.rows.length
+      ? "First " + payload.rows.length + " of " + payload.count + " row(s), each cell cut short."
+      : (payload.message || "Nothing to export.");
+  }catch(error){
+    findOne("#export-preview-shell").style.display = "none";
+    findOne("#export-preview-note").textContent = error.message;
+  }
+}, 250);
+
+function afterExportChoice(){
+  updateExportSummary();
+  refreshExportPreview();
+}
+
+findOne("#export-select-all").addEventListener("change", (event) => {
+  exporting.chosen.clear();
+  if(event.target.checked){
+    exporting.runs.forEach(run => exporting.chosen.add(run.name));
+  }
+  renderExport();
+  refreshExportPreview();
+});
+findOne("#export-all").addEventListener("click", () => {
+  exporting.runs.forEach(run => exporting.chosen.add(run.name));
+  renderExport();
+  refreshExportPreview();
+});
+findOne("#export-none").addEventListener("click", () => {
+  exporting.chosen.clear();
+  renderExport();
+  refreshExportPreview();
+});
+findOne("#export-refresh").addEventListener("click", () => { loadExport(); refreshExportPreview(); });
+
+function segmentChoice(id, attribute, action){
+  findOne(id).addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-" + attribute + "]");
+    if(!button){
+      return;
+    }
+    findAll(id + " button").forEach(other => other.classList.toggle("active", other === button));
+    action(button.dataset[attribute]);
+  });
+}
+segmentChoice("#export-detail", "detail", (value) => {
+  exporting.detail = value === "1";
+  afterExportChoice();
+});
+segmentChoice("#export-delimiter", "delimiter", (value) => {
+  exporting.delimiter = value;
+  afterExportChoice();
+});
+segmentChoice("#export-layout", "separate", (value) => {
+  exporting.separate = value === "1";
+});
+const REPORT_HINTS = {
+  model: "A report of the runs ticked above: a chart per type, then every " +
+         "relation with its chunk. Only the relations the verify stage judged ontological.",
+  type: "One bar chart over every relation type (zeros included) for the runs ticked above, " +
+        "then the relations grouped by type, each type with its definition. Only the relations the verify stage judged ontological."
+};
+segmentChoice("#report-phase", "phase", (value) => {
+  exporting.phase = value;
+});
+segmentChoice("#report-template", "template", (value) => {
+  exporting.template = value;
+  findOne("#report-hint").textContent = REPORT_HINTS[value] || REPORT_HINTS.model;
+});
+
+findOne("#export-download").addEventListener("click", () => {
+  if(!exporting.chosen.size){
+    return;
+  }
+  showMessage(findOne("#export-message"), "Building the file…");
+  window.location.href = "/api/export/download?" + exportQuery();
+  setTimeout(() => showMessage(findOne("#export-message"), "Download started.", "ok"), 900);
+});
+findOne("#export-save").addEventListener("click", async () => {
+  if(!exporting.chosen.size){
+    return;
+  }
+  showMessage(findOne("#export-message"), "Writing…");
+  const {ok, payload} = await postJson("/api/export/save", {
+    runs: Array.from(exporting.chosen),
+    detail: exporting.detail,
+    delimiter: exporting.delimiter,
+    separate: exporting.separate
+  });
+  showMessage(findOne("#export-message"), payload.message || (ok ? "Written." : "Failed."),
+              ok ? "ok" : "err");
+});
+
+findOne("#report-download").addEventListener("click", () => {
+  if(!exporting.chosen.size){
+    showMessage(findOne("#report-message"), "Choose at least one model.", "err");
+    return;
+  }
+  showMessage(findOne("#report-message"), "Building the PDF…");
+  window.location.href = "/api/export/report?" + exportQuery();
+  setTimeout(() => showMessage(findOne("#report-message"), "Download started.", "ok"), 1500);
+});
+findOne("#report-save").addEventListener("click", async () => {
+  if(!exporting.chosen.size){
+    showMessage(findOne("#report-message"), "Choose at least one model.", "err");
+    return;
+  }
+  showMessage(findOne("#report-message"), "Writing…");
+  const {ok, payload} = await postJson("/api/export/report/save", {
+    runs: Array.from(exporting.chosen),
+    template: exporting.template,
+    phase: exporting.phase
+  });
+  showMessage(findOne("#report-message"), payload.message || (ok ? "Written." : "Failed."),
+              ok ? "ok" : "err");
+});
+
+function readSaved(key, fallback){
+  try{
+    return localStorage.getItem(key) || fallback;
+  }catch(error){
+    return fallback;
+  }
+}
+
+function keepSaved(key, value){
+  try{
+    localStorage.setItem(key, value);
+  }catch(error){
+  }
+}
+
+const fm = {
+  listing: null,
+  back: [],
+  forward: [],
+  selected: new Set(),
+  anchor: null,
+  view: readSaved("fm-view", "grid"),
+  sort: {key: "name", up: true},
+  hidden: readSaved("fm-hidden", "0") === "1",
+  clipboard: null,
+  search: "",
+  found: null,
+  drawn: "",
+  loaded: false,
+  statusTimer: null,
+  dropTimer: null
+};
+
+const ICON_HOME = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>';
+const ICON_PLACE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>';
+const ICON_GRID = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>';
+const ICON_LIST = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="3" rx="1.2"/><rect x="3" y="10.5" width="18" height="3" rx="1.2"/><rect x="3" y="17" width="18" height="3" rx="1.2"/></svg>';
+const ICON_FOLDER = '<svg viewBox="0 0 48 48"><path d="M4 11a3 3 0 0 1 3-3h11l4 4h19a3 3 0 0 1 3 3v3H4z" fill="#3a7fd5"/><path d="M4 16h40v21a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="#62a0ea"/></svg>';
+
+const CATEGORIES = [
+  {name: "PDF document", color: "#c64600", test: entry => entry.suffix === "pdf"},
+  {name: "Image", color: "#9141ac", test: entry => entry.kind.startsWith("image/")},
+  {name: "Audio", color: "#e66100", test: entry => entry.kind.startsWith("audio/")},
+  {name: "Video", color: "#e66100", test: entry => entry.kind.startsWith("video/")},
+  {name: "Archive", color: "#865e3c",
+   test: entry => ["zip", "gz", "tgz", "tar", "xz", "bz2", "7z", "rar", "zst"].includes(entry.suffix)},
+  {name: "JSON", color: "#c88800", test: entry => ["json", "jsonl"].includes(entry.suffix)},
+  {name: "Spreadsheet", color: "#26a269", test: entry => ["csv", "tsv", "xlsx", "ods"].includes(entry.suffix)},
+  {name: "Source code", color: "#1c71d8",
+   test: entry => ["py", "js", "ts", "sh", "html", "css", "sql", "c", "cpp", "rs", "go", "java"].includes(entry.suffix)},
+  {name: "Text", color: "#5e5c64",
+   test: entry => entry.kind.startsWith("text/") || ["md", "txt", "log", "yaml", "yml", "toml", "ini", "env"].includes(entry.suffix)},
+  {name: "Document", color: "#77767b", test: () => true}
+];
+
+function fmCategory(entry){
+  if(entry.folder){
+    return {name: "Folder", color: ""};
+  }
+  return CATEGORIES.find(category => category.test(entry));
+}
+
+function fmIcon(entry){
+  if(entry.folder){
+    return ICON_FOLDER;
+  }
+  const label = (entry.suffix || "").slice(0, 4).toUpperCase();
+  const badge = label
+    ? '<rect x="6" y="27" width="28" height="11" rx="2.5" fill="' + fmCategory(entry).color + '"/>'
+      + '<text x="20" y="35" font-size="7.5" font-family="sans-serif" font-weight="700" fill="#fff" text-anchor="middle">'
+      + escapeHtml(label) + "</text>"
+    : "";
+  return '<svg viewBox="0 0 48 48"><path d="M12 4h17l10 10v28a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#fff" stroke="#c4c4c4"/>'
+    + '<path d="M29 4v8a2 2 0 0 0 2 2h8" fill="#ebebeb" stroke="#c4c4c4"/>' + badge + "</svg>";
+}
+
+function fmSize(bytes){
+  if(bytes == null){
+    return "";
+  }
+  const units = ["bytes", "kB", "MB", "GB", "TB"];
+  let value = bytes;
+  let unit = 0;
+  while(value >= 1000 && unit < units.length - 1){
+    value /= 1000;
+    unit++;
+  }
+  if(unit === 0){
+    return bytes + (bytes === 1 ? " byte" : " bytes");
+  }
+  return value.toFixed(value < 10 ? 1 : 0) + " " + units[unit];
+}
+
+function fmDate(seconds){
+  const date = new Date(seconds * 1000);
+  const now = new Date();
+  if(date.toDateString() === now.toDateString()){
+    return date.toLocaleTimeString(undefined, {hour: "2-digit", minute: "2-digit"});
+  }
+  if(date.getFullYear() === now.getFullYear()){
+    return date.toLocaleDateString(undefined, {day: "numeric", month: "short"});
+  }
+  return date.toLocaleDateString(undefined, {day: "numeric", month: "short", year: "numeric"});
+}
+
+function fmItemSize(entry){
+  if(entry.folder){
+    return entry.count == null ? "" : entry.count + (entry.count === 1 ? " item" : " items");
+  }
+  return fmSize(entry.size);
+}
+
+function fmAbsolute(path){
+  const root = fm.listing ? fm.listing.root : "";
+  return path ? root.replace(/\/$/, "") + "/" + path : root;
+}
+
+function fmParentOf(path){
+  return path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
+}
+
+function fmEntries(){
+  if(!fm.listing){
+    return [];
+  }
+  const source = fm.found ? fm.found.entries : fm.listing.entries;
+  const shown = source.filter(entry => fm.hidden || !entry.hidden);
+  const direction = fm.sort.up ? 1 : -1;
+  const byName = (a, b) => a.name.localeCompare(b.name, undefined, {numeric: true, sensitivity: "base"});
+
+  shown.sort((a, b) => {
+    if(a.folder !== b.folder){
+      return a.folder ? -1 : 1;
+    }
+    let order = 0;
+    if(fm.sort.key === "size"){
+      order = (a.folder ? a.count || 0 : a.size || 0) - (b.folder ? b.count || 0 : b.size || 0);
+    }else if(fm.sort.key === "modified"){
+      order = a.modified - b.modified;
+    }else if(fm.sort.key === "kind"){
+      order = fmCategory(a).name.localeCompare(fmCategory(b).name);
+    }
+    return (order || byName(a, b)) * direction;
+  });
+  return shown;
+}
+
+function fmFind(path){
+  return fmEntries().find(entry => entry.path === path);
+}
+
+function fmChosen(){
+  return fmEntries().filter(entry => fm.selected.has(entry.path));
+}
+
+async function fmGo(path, remember){
+  let listing;
+  try{
+    listing = await getJson("/api/files/list?path=" + encodeURIComponent(path));
+  }catch(error){
+    fmStatus(error.message, true);
+    return;
+  }
+  if(remember !== false && fm.listing && fm.listing.path !== listing.path){
+    fm.back.push(fm.listing.path);
+    fm.forward = [];
+  }
+  fm.listing = listing;
+  fm.loaded = true;
+  fm.selected.clear();
+  fm.anchor = null;
+  fm.search = "";
+  fm.found = null;
+  findOne("#fm-search").value = "";
+  fmDraw();
+  findOne("#fm-body").scrollTop = 0;
+  if(listing.error){
+    fmStatus(listing.error, true);
+  }
+}
+
+async function fmRefresh(){
+  if(!fm.listing){
+    return fmGo("", false);
+  }
+  let listing;
+  try{
+    listing = await getJson("/api/files/list?path=" + encodeURIComponent(fm.listing.path));
+  }catch(error){
+    return fmGo(fmParentOf(fm.listing.path), false);
+  }
+  fm.listing = listing;
+  const known = new Set(listing.entries.map(entry => entry.path));
+  if(!fm.found){
+    fm.selected.forEach(path => { if(!known.has(path)) fm.selected.delete(path); });
+  }
+  if(fm.search){
+    await fmRunSearch();
+  }else{
+    fmDraw();
+  }
+}
+
+function fmDraw(){
+  fmDrawSide();
+  fmDrawPath();
+  fmDrawBody();
+  findOne("#fm-back").disabled = fm.back.length === 0;
+  findOne("#fm-forward").disabled = fm.forward.length === 0;
+  findOne("#fm-up").disabled = !fm.listing || fm.listing.parent == null;
+  findOne("#fm-view").innerHTML = fm.view === "grid" ? ICON_LIST : ICON_GRID;
+  findOne("#fm-hidden").classList.toggle("on", fm.hidden);
+}
+
+function fmDrawSide(){
+  const listing = fm.listing;
+  const here = listing.path;
+  findOne("#fm-side").innerHTML = '<div class="fm-side-title">Places</div>'
+    + listing.places.map(place =>
+        '<div class="fm-place' + (place.path === here ? " active" : "") + '" data-path="'
+        + escapeHtml(place.path) + '" title="' + escapeHtml(fmAbsolute(place.path)) + '">'
+        + (place.icon === "home" ? ICON_HOME : ICON_PLACE)
+        + "<span>" + escapeHtml(place.name) + "</span></div>").join("")
+    + '<div class="fm-free">' + (listing.free != null ? fmSize(listing.free) + " free" : "") + "</div>";
+}
+
+function fmDrawPath(){
+  const trail = fm.listing.trail;
+  findOne("#fm-path").innerHTML = trail.map((step, index) =>
+    (index ? "<span>/</span>" : "")
+    + '<button data-path="' + escapeHtml(step.path) + '">'
+    + (index === 0 ? "&#8962; " : "") + escapeHtml(step.name) + "</button>").join("");
+  const path = findOne("#fm-path");
+  path.scrollLeft = path.scrollWidth;
+}
+
+function fmSortHead(key, label){
+  const arrow = fm.sort.key === key ? (fm.sort.up ? " &#9650;" : " &#9660;") : "";
+  return '<th data-sort="' + key + '">' + label + arrow + "</th>";
+}
+
+function fmItemClasses(entry){
+  let classes = "fm-item";
+  if(fm.selected.has(entry.path)){
+    classes += " selected";
+  }
+  if(fm.clipboard && fm.clipboard.mode === "move" && fm.clipboard.paths.includes(entry.path)){
+    classes += " cut";
+  }
+  if(entry.hidden){
+    classes += " hidden-file";
+  }
+  return classes;
+}
+
+function fmItemAttributes(entry){
+  return ' class="' + fmItemClasses(entry) + '" data-path="' + escapeHtml(entry.path)
+    + '" data-folder="' + (entry.folder ? 1 : 0) + '" draggable="true" title="'
+    + escapeHtml(entry.name + (entry.link ? " (link)" : "")) + '"';
+}
+
+function fmDrawBody(){
+  const entries = fmEntries();
+  const body = findOne("#fm-body");
+  const searching = Boolean(fm.found);
+  let markup;
+
+  if(fm.view === "list" || searching){
+    markup = '<table class="fm-list"><thead><tr>'
+      + fmSortHead("name", "Name") + fmSortHead("size", "Size")
+      + fmSortHead("kind", "Type") + fmSortHead("modified", "Modified")
+      + "</tr></thead><tbody>"
+      + entries.map(entry =>
+          "<tr" + fmItemAttributes(entry) + "><td>" + fmIcon(entry)
+          + "<span>" + escapeHtml(entry.name) + "</span>"
+          + (searching ? '<span class="fm-where">' + escapeHtml(fmParentOf(entry.path) || "/") + "</span>" : "")
+          + "</td><td>" + escapeHtml(fmItemSize(entry)) + "</td><td>"
+          + escapeHtml(fmCategory(entry).name) + "</td><td>" + escapeHtml(fmDate(entry.modified))
+          + "</td></tr>").join("")
+      + "</tbody></table>";
+  }else{
+    markup = '<div class="fm-grid">' + entries.map(entry =>
+      "<div" + fmItemAttributes(entry) + ">" + fmIcon(entry)
+      + '<div class="fm-name">' + escapeHtml(entry.name) + "</div></div>").join("") + "</div>";
+  }
+
+  if(!entries.length){
+    const empty = searching
+      ? (fm.found.searching ? "Searching…" : "No results found")
+      : "Folder is empty";
+    markup += '<div class="fm-empty">' + ICON_FOLDER + "<div>" + empty + "</div></div>";
+  }
+  markup += '<div class="fm-status" id="fm-status"></div>';
+
+  const keptStatus = findOne("#fm-status");
+  const statusText = keptStatus ? keptStatus.textContent : "";
+  const statusError = keptStatus ? keptStatus.classList.contains("err") : false;
+  body.innerHTML = markup;
+  fm.drawn = JSON.stringify([entries, fm.view, fm.hidden, fm.sort]);
+  if(fm.statusTimer && statusText){
+    findOne("#fm-status").textContent = statusText;
+    findOne("#fm-status").classList.toggle("err", statusError);
+  }else{
+    fmShowSelection();
+  }
+}
+
+function fmMarkSelection(){
+  findAll("#fm-body .fm-item").forEach(node => {
+    node.classList.toggle("selected", fm.selected.has(node.dataset.path));
+  });
+  fmShowSelection();
+}
+
+function fmShowSelection(){
+  if(fm.statusTimer){
+    return;
+  }
+  const status = findOne("#fm-status");
+  if(!status){
+    return;
+  }
+  status.classList.remove("err");
+  const chosen = fmChosen();
+  if(!chosen.length){
+    status.textContent = fm.found
+      ? fm.found.entries.length + (fm.found.truncated ? "+" : "") + " result(s)"
+      : "";
+    return;
+  }
+  const folders = chosen.filter(entry => entry.folder).length;
+  const bytes = chosen.reduce((total, entry) => total + (entry.size || 0), 0);
+  if(chosen.length === 1){
+    status.textContent = "“" + chosen[0].name + "” selected"
+      + (chosen[0].folder ? " (" + fmItemSize(chosen[0]) + ")" : " (" + fmSize(bytes) + ")");
+  }else{
+    status.textContent = chosen.length + " items selected"
+      + (folders < chosen.length ? " (" + fmSize(bytes) + (folders ? " + " + folders + " folder(s)" : "") + ")" : "");
+  }
+}
+
+function fmStatus(text, isError){
+  const status = findOne("#fm-status");
+  clearTimeout(fm.statusTimer);
+  fm.statusTimer = null;
+  if(!status){
+    return;
+  }
+  status.textContent = text;
+  status.classList.toggle("err", Boolean(isError));
+  fm.statusTimer = setTimeout(() => {
+    fm.statusTimer = null;
+    fmShowSelection();
+  }, isError ? 7000 : 3500);
+}
+
+function fmSelectOnly(path){
+  fm.selected.clear();
+  if(path != null){
+    fm.selected.add(path);
+  }
+  fm.anchor = path;
+  fmMarkSelection();
+}
+
+function fmClickItem(path, event){
+  const order = fmEntries().map(entry => entry.path);
+  if(event.shiftKey && fm.anchor != null && order.includes(fm.anchor)){
+    const from = order.indexOf(fm.anchor);
+    const to = order.indexOf(path);
+    if(!event.ctrlKey && !event.metaKey){
+      fm.selected.clear();
+    }
+    order.slice(Math.min(from, to), Math.max(from, to) + 1).forEach(each => fm.selected.add(each));
+    fmMarkSelection();
+  }else if(event.ctrlKey || event.metaKey){
+    if(fm.selected.has(path)){
+      fm.selected.delete(path);
+    }else{
+      fm.selected.add(path);
+    }
+    fm.anchor = path;
+    fmMarkSelection();
+  }else{
+    fmSelectOnly(path);
+  }
+}
+
+function fmOpen(entry){
+  if(entry.folder){
+    fmGo(entry.path);
+  }else{
+    fmPreview(entry);
+  }
+}
+
+function fmRawUrl(path, download){
+  return "/api/files/raw?path=" + encodeURIComponent(path) + (download ? "&download=1" : "");
+}
+
+function fmOverlay(){
+  fmCloseOverlay();
+  const overlay = document.createElement("div");
+  overlay.className = "fm-overlay";
+  overlay.id = "fm-overlay";
+  overlay.addEventListener("mousedown", (event) => {
+    if(event.target === overlay){
+      fmCloseOverlay();
+    }
+  });
+  document.body.appendChild(overlay);
+  return overlay;
+}
+
+function fmCloseOverlay(){
+  const overlay = findOne("#fm-overlay");
+  if(overlay){
+    if(overlay.onclose){
+      overlay.onclose();
+    }
+    overlay.remove();
+    findOne("#fm-body").focus();
+  }
+}
+
+async function fmPreview(entry){
+  const overlay = fmOverlay();
+  overlay.dataset.viewing = entry.path;
+  overlay.innerHTML = '<div class="fm-viewer"><div class="fm-viewer-head">'
+    + "<b>" + escapeHtml(entry.name) + "</b>"
+    + '<span class="hint">' + escapeHtml(fmSize(entry.size) + " · " + formatDate(entry.modified)) + "</span>"
+    + '<a class="btn" target="_blank" rel="noopener" href="' + fmRawUrl(entry.path) + '">Open in new tab</a>'
+    + '<a class="btn" href="' + fmRawUrl(entry.path, true) + '">Download</a>'
+    + '<button class="btn" data-close>&#10005;</button></div>'
+    + '<div class="fm-viewer-body"><span class="hint">Loading…</span></div></div>';
+  overlay.querySelector("[data-close]").addEventListener("click", fmCloseOverlay);
+
+  let preview;
+  try{
+    preview = await getJson("/api/files/preview?path=" + encodeURIComponent(entry.path));
+  }catch(error){
+    preview = {show: "none", error: error.message};
+  }
+  if(findOne("#fm-overlay") !== overlay){
+    return;
+  }
+
+  const holder = overlay.querySelector(".fm-viewer-body");
+  const source = fmRawUrl(entry.path);
+  if(preview.show === "image"){
+    holder.innerHTML = '<img alt="" src="' + source + '" />';
+  }else if(preview.show === "pdf"){
+    holder.innerHTML = '<iframe src="' + source + '"></iframe>';
+  }else if(preview.show === "video"){
+    holder.innerHTML = '<video controls autoplay src="' + source + '"></video>';
+  }else if(preview.show === "audio"){
+    holder.innerHTML = '<audio controls autoplay src="' + source + '"></audio>';
+  }else if(preview.show === "text"){
+    let text = preview.text;
+    if(entry.suffix === "json"){
+      try{
+        text = JSON.stringify(JSON.parse(text), null, 2);
+      }catch(error){
+      }
+    }
+    holder.innerHTML = "<pre>" + escapeHtml(text)
+      + (preview.truncated ? "\n\n… only the first " + fmSize(text.length) + " are shown." : "") + "</pre>";
+  }else{
+    holder.innerHTML = '<div class="empty-state">' + fmIcon(entry).replace("<svg", '<svg width="96" height="96"')
+      + "<h2>No preview</h2><p>" + escapeHtml(preview.error || fmCategory(entry).name + " · " + fmSize(entry.size))
+      + "</p></div>";
+  }
+}
+
+function fmPreviewStep(step){
+  const overlay = findOne("#fm-overlay");
+  const files = fmEntries().filter(entry => !entry.folder);
+  const place = files.findIndex(entry => entry.path === overlay.dataset.viewing);
+  const next = files[place + step];
+  if(next){
+    fmSelectOnly(next.path);
+    fmPreview(next);
+  }
+}
+
+function fmAsk(options){
+  return new Promise(resolve => {
+    const overlay = fmOverlay();
+    let answered = false;
+    overlay.innerHTML = '<div class="fm-dialog"><h3>' + escapeHtml(options.title) + "</h3>"
+      + (options.text ? "<p>" + escapeHtml(options.text) + "</p>" : "")
+      + (options.input ? '<input type="text" spellcheck="false" autocomplete="off" />' : "")
+      + '<div class="message err" style="margin-top:6px"></div>'
+      + '<div class="fm-actions"><button class="btn" data-cancel>Cancel</button>'
+      + '<button class="btn ' + (options.danger ? "danger-fill" : "primary") + '" data-ok>'
+      + escapeHtml(options.confirm || "OK") + "</button></div></div>";
+
+    const input = overlay.querySelector("input");
+    const complaint = overlay.querySelector(".message");
+    function finish(value){
+      answered = true;
+      resolve(value);
+      fmCloseOverlay();
+    }
+    function accept(){
+      if(!input){
+        return finish(true);
+      }
+      const value = input.value.trim();
+      if(!value || value === "." || value === ".." || value.includes("/")){
+        complaint.textContent = value.includes("/") ? "A name cannot contain “/”." : "Choose a name.";
+        return;
+      }
+      finish(value);
+    }
+    overlay.onclose = () => { if(!answered) resolve(null); };
+    overlay.querySelector("[data-cancel]").addEventListener("click", () => finish(null));
+    overlay.querySelector("[data-ok]").addEventListener("click", accept);
+    overlay.addEventListener("keydown", (event) => {
+      if(event.key === "Enter"){
+        event.preventDefault();
+        accept();
+      }
+    });
+
+    if(input){
+      input.value = options.value || "";
+      input.focus();
+      const dot = options.keepSuffix ? input.value.lastIndexOf(".") : -1;
+      input.setSelectionRange(0, dot > 0 ? dot : input.value.length);
+    }else{
+      overlay.querySelector("[data-ok]").focus();
+    }
+  });
+}
+
+async function fmChange(action, body, success){
+  const {ok, payload} = await postJson("/api/files/" + action, body);
+  if(ok){
+    if(success){
+      fmStatus(success(payload));
+    }
+  }else{
+    fmStatus(payload.message || payload.error || "That did not work.", true);
+  }
+  await fmRefresh();
+  return ok ? payload : null;
+}
+
+async function fmCreate(action, title, suggestion){
+  const name = await fmAsk({title: title, input: true, value: suggestion, confirm: "Create"});
+  if(!name){
+    return;
+  }
+  const payload = await fmChange(action, {path: fm.listing.path, name: name});
+  if(payload){
+    fmSelectOnly(payload.path);
+  }
+}
+
+async function fmRename(){
+  const chosen = fmChosen();
+  if(chosen.length !== 1){
+    return;
+  }
+  const entry = chosen[0];
+  const name = await fmAsk({title: "Rename " + (entry.folder ? "Folder" : "File"), input: true,
+                            value: entry.name, confirm: "Rename", keepSuffix: !entry.folder});
+  if(!name || name === entry.name){
+    return;
+  }
+  const payload = await fmChange("rename", {path: entry.path, name: name});
+  if(payload){
+    fmSelectOnly(payload.path);
+  }
+}
+
+async function fmDelete(forever){
+  const chosen = fmChosen();
+  if(!chosen.length){
+    return;
+  }
+  const what = chosen.length === 1 ? "“" + chosen[0].name + "”" : chosen.length + " selected items";
+  if(forever){
+    const sure = await fmAsk({
+      title: "Permanently delete " + what + "?",
+      text: "If you delete an item, it will be permanently lost.",
+      confirm: "Delete", danger: true
+    });
+    if(!sure){
+      return;
+    }
+  }
+  await fmChange("delete", {paths: chosen.map(entry => entry.path), forever: forever}, payload =>
+    forever
+      ? payload.done.length + " item(s) deleted"
+      : what + " moved to the Trash");
+}
+
+function fmSetClipboard(mode){
+  const chosen = fmChosen();
+  if(!chosen.length){
+    return;
+  }
+  fm.clipboard = {mode: mode, paths: chosen.map(entry => entry.path)};
+  fmDrawBody();
+  fmStatus(chosen.length + " item(s) ready to " + (mode === "move" ? "move" : "copy"));
+}
+
+async function fmPaste(paths, into, mode){
+  const payload = await fmChange("paste", {paths: paths, to: into, mode: mode}, answer =>
+    answer.done.length + " item(s) " + (mode === "move" ? "moved" : "copied"));
+  if(payload && into === fm.listing.path){
+    fm.selected = new Set(payload.done);
+    fmMarkSelection();
+  }
+  return payload;
+}
+
+async function fmPasteHere(into){
+  if(!fm.clipboard){
+    return;
+  }
+  const clip = fm.clipboard;
+  const payload = await fmPaste(clip.paths, into == null ? fm.listing.path : into, clip.mode);
+  if(payload && clip.mode === "move"){
+    fm.clipboard = null;
+    fmDrawBody();
+  }
+}
+
+function fmZipUrl(path){
+  return "/api/files/zip?path=" + encodeURIComponent(path);
+}
+
+function fmDownload(chosen){
+  chosen = chosen || fmChosen();
+  chosen.forEach((entry, index) => {
+    setTimeout(() => {
+      const link = document.createElement("a");
+      link.href = entry.folder ? fmZipUrl(entry.path) : fmRawUrl(entry.path, true);
+      link.download = entry.folder ? (entry.name || "files") + ".zip" : entry.name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }, index * 350);
+  });
+  if(chosen.some(entry => entry.folder)){
+    fmStatus("Zipping the folder — the download starts in a moment.");
+  }
+}
+
+function fmCopyText(text){
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text);
+  }else{
+    const area = document.createElement("textarea");
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+  }
+  fmStatus("Copied: " + text);
+}
+
+function fmOpenInTerminal(path){
+  const where = fmAbsolute(path);
+  openTab("terminal");
+  sendToShell("cd '" + where.replace(/'/g, "'\\''") + "'\n");
+}
+
+function fmUpload(chosenFiles, into){
+  if(!chosenFiles.length){
+    return;
+  }
+  const box = document.createElement("div");
+  box.className = "fm-upload";
+  box.innerHTML = '<div class="what"></div><div class="bar"><i></i></div>';
+  findOne("#fm").appendChild(box);
+  const total = chosenFiles.reduce((sum, file) => sum + file.size, 0) || 1;
+  let sent = 0;
+  let failed = [];
+
+  function sendNext(index){
+    if(index >= chosenFiles.length){
+      box.remove();
+      if(failed.length){
+        fmStatus("Could not upload: " + failed.join("; "), true);
+      }else{
+        fmStatus(chosenFiles.length + " file(s) uploaded");
+      }
+      fmRefresh();
+      return;
+    }
+    const file = chosenFiles[index];
+    box.querySelector(".what").textContent =
+      "Uploading " + (index + 1) + " of " + chosenFiles.length + ": " + file.name;
+    const request = new XMLHttpRequest();
+    request.open("POST", "/api/files/upload?path=" + encodeURIComponent(into)
+                         + "&name=" + encodeURIComponent(file.name));
+    request.upload.onprogress = (event) => {
+      box.querySelector("i").style.width = Math.round((sent + event.loaded) / total * 100) + "%";
+    };
+    request.onloadend = () => {
+      if(request.status !== 200){
+        let reason = "HTTP " + request.status;
+        try{
+          reason = JSON.parse(request.responseText).message || reason;
+        }catch(error){
+        }
+        failed.push(file.name + " (" + reason + ")");
+      }
+      sent += file.size;
+      sendNext(index + 1);
+    };
+    request.send(file);
+  }
+  sendNext(0);
+}
+
+function fmMenu(x, y, items){
+  fmCloseMenu();
+  const menu = document.createElement("div");
+  menu.className = "fm-menu";
+  menu.id = "fm-menu";
+  items.forEach(item => {
+    if(item === "-"){
+      menu.appendChild(document.createElement("hr"));
+      return;
+    }
+    if(item.hide){
+      return;
+    }
+    const button = document.createElement("button");
+    button.innerHTML = "<span>" + escapeHtml(item.label) + "</span>"
+      + (item.keys ? "<kbd>" + escapeHtml(item.keys) + "</kbd>" : "");
+    button.disabled = Boolean(item.disabled);
+    if(item.danger){
+      button.className = "danger";
+    }
+    button.addEventListener("click", () => {
+      fmCloseMenu();
+      item.run();
+    });
+    menu.appendChild(button);
+  });
+  menu.querySelectorAll("hr").forEach(line => {
+    const before = line.previousElementSibling;
+    const after = line.nextElementSibling;
+    if(!before || !after || after.tagName === "HR"){
+      line.remove();
+    }
+  });
+  document.body.appendChild(menu);
+  const width = menu.offsetWidth;
+  const height = menu.offsetHeight;
+  menu.style.left = Math.max(6, Math.min(x, window.innerWidth - width - 6)) + "px";
+  menu.style.top = Math.max(6, Math.min(y, window.innerHeight - height - 6)) + "px";
+}
+
+function fmCloseMenu(){
+  const menu = findOne("#fm-menu");
+  if(menu){
+    menu.remove();
+  }
+}
+
+function fmItemMenu(x, y){
+  const chosen = fmChosen();
+  const single = chosen.length === 1 ? chosen[0] : null;
+  const anyFolder = chosen.some(entry => entry.folder);
+  fmMenu(x, y, [
+    {label: "Open", keys: "Enter", hide: !single, run: () => fmOpen(single)},
+    {label: "Open in New Tab", hide: !single || single.folder, run: () => window.open(fmRawUrl(single.path), "_blank")},
+    {label: "Open in Terminal", hide: !single || !single.folder, run: () => fmOpenInTerminal(single.path)},
+    {label: anyFolder ? "Download (ZIP)" : "Download", run: () => fmDownload()},
+    "-",
+    {label: "Cut", keys: "Ctrl+X", run: () => fmSetClipboard("move")},
+    {label: "Copy", keys: "Ctrl+C", run: () => fmSetClipboard("copy")},
+    {label: "Paste Into Folder", hide: !single || !single.folder, disabled: !fm.clipboard,
+     run: () => fmPasteHere(single.path)},
+    "-",
+    {label: "Rename…", keys: "F2", hide: !single, run: fmRename},
+    {label: "Copy Location", hide: !single, run: () => fmCopyText(fmAbsolute(single.path))},
+    "-",
+    {label: "Move to Trash", keys: "Delete", danger: true, run: () => fmDelete(false)},
+    {label: "Delete Permanently…", keys: "Shift+Del", danger: true, run: () => fmDelete(true)}
+  ]);
+}
+
+function fmFolderMenu(x, y){
+  const here = fm.listing.path;
+  fmMenu(x, y, [
+    {label: "New Folder…", keys: "Ctrl+Shift+N", run: () => fmCreate("mkdir", "New Folder", "Untitled Folder")},
+    {label: "New Empty File…", run: () => fmCreate("touch", "New Empty File", "Untitled Document.txt")},
+    {label: "Upload Files…", run: () => findOne("#fm-upload-input").click()},
+    "-",
+    {label: "Paste", keys: "Ctrl+V", disabled: !fm.clipboard, run: () => fmPasteHere()},
+    {label: "Select All", keys: "Ctrl+A", run: fmSelectAll},
+    "-",
+    {label: (fm.hidden ? "✓ " : "") + "Show Hidden Files", keys: "Ctrl+H", run: fmToggleHidden},
+    {label: "Refresh", keys: "F5", run: fmRefresh},
+    "-",
+    {label: "Open in Terminal", run: () => fmOpenInTerminal(here)},
+    {label: "Download This Folder (ZIP)",
+     run: () => fmDownload([{folder: true, path: here, name: fm.listing.trail.at(-1).name}])},
+    {label: "Copy Location", run: () => fmCopyText(fmAbsolute(here))}
+  ]);
+}
+
+function fmSelectAll(){
+  fm.selected = new Set(fmEntries().map(entry => entry.path));
+  fmMarkSelection();
+}
+
+function fmToggleHidden(){
+  fm.hidden = !fm.hidden;
+  keepSaved("fm-hidden", fm.hidden ? "1" : "0");
+  fmDraw();
+}
+
+function fmToggleView(view){
+  fm.view = view || (fm.view === "grid" ? "list" : "grid");
+  keepSaved("fm-view", fm.view);
+  fmDraw();
+}
+
+function fmGoBack(){
+  if(fm.back.length){
+    fm.forward.push(fm.listing.path);
+    fmGo(fm.back.pop(), false);
+  }
+}
+
+function fmGoForward(){
+  if(fm.forward.length){
+    fm.back.push(fm.listing.path);
+    fmGo(fm.forward.pop(), false);
+  }
+}
+
+function fmGoUp(){
+  if(fm.listing && fm.listing.parent != null){
+    const from = fm.listing.path;
+    fmGo(fm.listing.parent).then(() => fmSelectOnly(from));
+  }
+}
+
+async function fmRunSearch(){
+  const words = fm.search;
+  if(!words){
+    fm.found = null;
+    fmDraw();
+    return;
+  }
+  if(!fm.found){
+    fm.found = {entries: [], searching: true};
+    fmDrawBody();
+  }
+  try{
+    const found = await getJson("/api/files/search?path=" + encodeURIComponent(fm.listing.path)
+                                + "&q=" + encodeURIComponent(words));
+    if(fm.search === words){
+      fm.found = found;
+      fmDraw();
+    }
+  }catch(error){
+    fmStatus(error.message, true);
+  }
+}
+
+function fmMoveFocus(key){
+  const order = fmEntries().map(entry => entry.path);
+  if(!order.length){
+    return;
+  }
+  let step = 1;
+  if(fm.view === "grid" && !fm.found && (key === "ArrowUp" || key === "ArrowDown")){
+    const items = findAll("#fm-body .fm-item");
+    step = items.filter(item => item.offsetTop === items[0].offsetTop).length || 1;
+  }
+  if(key === "ArrowUp" || key === "ArrowLeft"){
+    step = -step;
+  }
+  const at = order.indexOf(fm.anchor);
+  let next;
+  if(at < 0){
+    next = step > 0 ? 0 : order.length - 1;
+  }else{
+    next = Math.max(0, Math.min(order.length - 1, at + step));
+  }
+  fmSelectOnly(order[next]);
+  const node = findAll("#fm-body .fm-item")[next];
+  if(node){
+    node.scrollIntoView({block: "nearest"});
+  }
+}
+
+function openFilesTab(){
+  if(!fm.loaded){
+    fmGo("", false);
+  }else{
+    fmRefresh();
+  }
+  findOne("#fm-body").focus();
+}
+
+const fmBody = findOne("#fm-body");
+const fmNode = findOne("#fm");
+
+findOne("#fm-back").addEventListener("click", fmGoBack);
+findOne("#fm-forward").addEventListener("click", fmGoForward);
+findOne("#fm-up").addEventListener("click", fmGoUp);
+findOne("#fm-view").addEventListener("click", () => fmToggleView());
+findOne("#fm-hidden").addEventListener("click", fmToggleHidden);
+findOne("#fm-more").addEventListener("click", (event) => {
+  const box = event.currentTarget.getBoundingClientRect();
+  fmFolderMenu(box.right - 220, box.bottom + 4);
+});
+findOne("#fm-path").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-path]");
+  if(button){
+    fmGo(button.dataset.path);
+  }
+});
+findOne("#fm-side").addEventListener("click", (event) => {
+  const place = event.target.closest(".fm-place");
+  if(place){
+    fmGo(place.dataset.path);
+  }
+});
+findOne("#fm-search").addEventListener("input", debounce(() => {
+  fm.search = findOne("#fm-search").value.trim();
+  fm.selected.clear();
+  fmRunSearch();
+}, 300));
+findOne("#fm-search").addEventListener("keydown", (event) => {
+  if(event.key === "Escape"){
+    event.target.value = "";
+    fm.search = "";
+    fmRunSearch();
+    fmBody.focus();
+  }else if(event.key === "ArrowDown"){
+    event.preventDefault();
+    fmBody.focus();
+    fmMoveFocus("ArrowDown");
+  }
+});
+findOne("#fm-upload-input").addEventListener("change", (event) => {
+  fmUpload(Array.from(event.target.files), fm.listing.path);
+  event.target.value = "";
+});
+
+fmBody.addEventListener("click", (event) => {
+  const head = event.target.closest("th[data-sort]");
+  if(head){
+    const key = head.dataset.sort;
+    fm.sort = {key: key, up: fm.sort.key === key ? !fm.sort.up : true};
+    fmDrawBody();
+    return;
+  }
+  const item = event.target.closest(".fm-item");
+  if(item){
+    fmClickItem(item.dataset.path, event);
+  }else if(!event.ctrlKey && !event.shiftKey){
+    fmSelectOnly(null);
+  }
+});
+fmBody.addEventListener("dblclick", (event) => {
+  const item = event.target.closest(".fm-item");
+  const entry = item && fmFind(item.dataset.path);
+  if(entry){
+    fmOpen(entry);
+  }
+});
+fmBody.addEventListener("contextmenu", (event) => {
+  event.preventDefault();
+  fmBody.focus();
+  const item = event.target.closest(".fm-item");
+  if(item){
+    if(!fm.selected.has(item.dataset.path)){
+      fmSelectOnly(item.dataset.path);
+    }
+    fmItemMenu(event.clientX, event.clientY);
+  }else{
+    fmSelectOnly(null);
+    fmFolderMenu(event.clientX, event.clientY);
+  }
+});
+fmBody.addEventListener("dragstart", (event) => {
+  const item = event.target.closest(".fm-item");
+  if(!item){
+    return;
+  }
+  if(!fm.selected.has(item.dataset.path)){
+    fmSelectOnly(item.dataset.path);
+  }
+  event.dataTransfer.setData("application/x-fm-paths", JSON.stringify(Array.from(fm.selected)));
+  event.dataTransfer.effectAllowed = "copyMove";
+});
+
+function fmDropTarget(event){
+  const place = event.target.closest(".fm-place[data-path]");
+  if(place){
+    return {node: place, path: place.dataset.path};
+  }
+  const folder = event.target.closest(".fm-item[data-folder='1']");
+  if(folder){
+    return {node: folder, path: folder.dataset.path};
+  }
+  if(event.target.closest("#fm-body") && fm.listing && !fm.found){
+    return {node: fmBody, path: fm.listing.path, here: true};
+  }
+  return null;
+}
+
+function fmClearDrop(){
+  findAll("#fm .drop").forEach(node => node.classList.remove("drop"));
+  fmBody.classList.remove("dragging-in");
+}
+
+fmNode.addEventListener("dragover", (event) => {
+  const types = Array.from(event.dataTransfer.types);
+  const inside = types.includes("application/x-fm-paths");
+  if(!inside && !types.includes("Files")){
+    return;
+  }
+  const target = fmDropTarget(event);
+  if(!target || (inside && target.here)){
+    return;
+  }
+  event.preventDefault();
+  event.dataTransfer.dropEffect = inside && !event.ctrlKey ? "move" : "copy";
+  fmClearDrop();
+  target.node.classList.add(target.here ? "dragging-in" : "drop");
+  clearTimeout(fm.dropTimer);
+  fm.dropTimer = setTimeout(fmClearDrop, 180);
+});
+fmNode.addEventListener("drop", (event) => {
+  const target = fmDropTarget(event);
+  fmClearDrop();
+  if(!target){
+    return;
+  }
+  const carried = event.dataTransfer.getData("application/x-fm-paths");
+  if(carried){
+    event.preventDefault();
+    if(target.here){
+      return;
+    }
+    const paths = JSON.parse(carried).filter(path =>
+      path !== target.path && !target.path.startsWith(path + "/"));
+    if(paths.length){
+      fmPaste(paths, target.path, event.ctrlKey ? "copy" : "move");
+    }
+  }else if(event.dataTransfer.files.length){
+    event.preventDefault();
+    fmUpload(Array.from(event.dataTransfer.files), target.path);
+  }
+});
+window.addEventListener("dragover", (event) => { if(activeTab === "files") event.preventDefault(); });
+window.addEventListener("drop", (event) => { if(activeTab === "files") event.preventDefault(); });
+
+document.addEventListener("mousedown", (event) => {
+  if(!event.target.closest("#fm-menu")){
+    fmCloseMenu();
+  }
+});
+window.addEventListener("blur", fmCloseMenu);
+window.addEventListener("resize", fmCloseMenu);
+
+document.addEventListener("keydown", (event) => {
+  if(activeTab !== "files"){
+    return;
+  }
+  const control = event.ctrlKey || event.metaKey;
+  const key = event.key;
+
+  if(findOne("#fm-menu") && key === "Escape"){
+    fmCloseMenu();
+    return;
+  }
+  const overlay = findOne("#fm-overlay");
+  if(overlay){
+    if(key === "Escape" || (overlay.dataset.viewing && key === " ")){
+      event.preventDefault();
+      fmCloseOverlay();
+    }else if(overlay.dataset.viewing && (key === "ArrowRight" || key === "ArrowLeft")){
+      event.preventDefault();
+      fmPreviewStep(key === "ArrowRight" ? 1 : -1);
+    }
+    return;
+  }
+  if(event.target.matches("input, textarea, select")){
+    return;
+  }
+  if(!fm.listing){
+    return;
+  }
+
+  const chosen = fmChosen();
+  let handled = true;
+  if(control && key.toLowerCase() === "a"){
+    fmSelectAll();
+  }else if(control && key.toLowerCase() === "c"){
+    fmSetClipboard("copy");
+  }else if(control && key.toLowerCase() === "x"){
+    fmSetClipboard("move");
+  }else if(control && key.toLowerCase() === "v"){
+    fmPasteHere();
+  }else if(control && key.toLowerCase() === "h"){
+    fmToggleHidden();
+  }else if(control && event.shiftKey && key.toLowerCase() === "n"){
+    fmCreate("mkdir", "New Folder", "Untitled Folder");
+  }else if(control && key.toLowerCase() === "f"){
+    findOne("#fm-search").focus();
+  }else if(control && (key === "1" || key === "2")){
+    fmToggleView(key === "1" ? "grid" : "list");
+  }else if(key === "F5" || (control && key.toLowerCase() === "r")){
+    fmRefresh();
+  }else if(key === "Delete"){
+    fmDelete(event.shiftKey);
+  }else if(key === "F2"){
+    fmRename();
+  }else if(key === "Enter"){
+    if(chosen.length === 1){
+      fmOpen(chosen[0]);
+    }
+  }else if(key === " "){
+    if(chosen.length === 1 && !chosen[0].folder){
+      fmPreview(chosen[0]);
+    }
+  }else if(event.altKey && key === "ArrowLeft"){
+    fmGoBack();
+  }else if(event.altKey && key === "ArrowRight"){
+    fmGoForward();
+  }else if((event.altKey && key === "ArrowUp") || key === "Backspace"){
+    fmGoUp();
+  }else if(!event.altKey && key.startsWith("Arrow")){
+    fmMoveFocus(key);
+  }else if(key === "Escape"){
+    fmSelectOnly(null);
+  }else{
+    handled = false;
+  }
+  if(handled){
+    event.preventDefault();
+  }
+});
+
+setInterval(async () => {
+  if(activeTab !== "files" || !fm.listing || fm.search || document.hidden || findOne("#fm-overlay")){
+    return;
+  }
+  try{
+    const listing = await getJson("/api/files/list?path=" + encodeURIComponent(fm.listing.path));
+    if(!fm.listing || listing.path !== fm.listing.path || findOne("#fm-overlay")){
+      return;
+    }
+    fm.listing = listing;
+    const known = new Set(listing.entries.map(entry => entry.path));
+    fm.selected.forEach(path => { if(!known.has(path)) fm.selected.delete(path); });
+    if(JSON.stringify([fmEntries(), fm.view, fm.hidden, fm.sort]) !== fm.drawn){
+      const scroll = fmBody.scrollTop;
+      fmDrawBody();
+      fmBody.scrollTop = scroll;
+    }
+    fmDrawSide();
+  }catch(error){
+  }
+}, 4000);
+
+refreshRelations();
+loadRuns();
+loadRunForm();
+pollTerminal();
+setInterval(() => { if(view.autoRefresh && activeTab === "relations") refreshRelations(); }, 5000);
+setInterval(() => { if(activeTab === "tree" && forest.run) loadTree(); }, 5000);
+setInterval(pollTerminal, 700);
+setInterval(loadRuns, 20000);
+
+})();
+</script>
+</body>
+</html>

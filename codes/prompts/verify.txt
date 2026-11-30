@@ -1,0 +1,36 @@
+@@@ verify_kind @@@
+
+Judge whether the relation below is an ontological relation or a syntactic one. Each answer is as legitimate as the other, and nothing in this request favours either of them.
+
+A relation is ontological when it is a relation type holding between kinds of entities of the domain, whatever words a sentence happens to use. It is the sort of relation an ontology would hold, one that could be asserted again between other instances of the same kinds in another text. A relation is syntactic when it is an artefact of the wording rather than such a type. That is the case of the verb or verb phrase of one sentence turned into a name, of a property or quantity of a single entity presented as if it linked two, of a statement about the text itself, such as its figures, tables, methods or authors, rather than about its subject matter, and of hedging, emphasis or discourse. What is judged is the relation its name and definition stand for, not the passage. The description, the usage example and the passage are one instance of that relation, and an instance is always about particular entities, so being particular says nothing either way. Decide by what the relation asserts and by its definition, not by how its name sounds.
+
+Name: $relation_name
+Type: $relation_type
+Description: $description
+Definition: $definition
+Usage: $usage_example
+
+Passage it was read from:
+$chunk_text
+
+Reply with a single JSON object and nothing else. Write no prose around it, no explanation, no markdown fence and no comment. The object carries exactly two keys. The key "verdict" holds the string "ontological" or the string "syntactic", and the key "reason" holds one sentence on what decided it. The shape, with each placeholder replaced by your own value, is:
+{"verdict": "<ontological or syntactic>", "reason": "<one sentence>"}
+
+
+@@@ verify_consistency @@@
+
+Judge whether the fields of the relation below are consistent with each other and with the passage it was read from. Each answer is as legitimate as the other, and nothing in this request favours either of them.
+
+The relation is consistent when its definition defines the relation its name names, its description and usage example are instances of that definition, its usage example joins two entities, and the passage states what the usage example says. It is inconsistent when any of these fails, as with a relation filed under a type its definition does not fit, a usage example the passage does not state, or a description about something else. Judge only whether the fields agree with each other and with the passage. Whether the relation is worth keeping, how general it is, or how its name was worded is not asked here, and a relation whose name repeats a verb of the passage is consistent when its fields agree.
+
+Name: $relation_name
+Type: $relation_type
+Description: $description
+Definition: $definition
+Usage: $usage_example
+
+Passage it was read from:
+$chunk_text
+
+Reply with a single JSON object and nothing else. Write no prose around it, no explanation, no markdown fence and no comment. The object carries exactly two keys. The key "consistent" holds true or false, and the key "reason" holds one sentence naming the field that fails, or saying that none does. The shape, with each placeholder replaced by your own value, is:
+{"consistent": <true or false>, "reason": "<one sentence>"}

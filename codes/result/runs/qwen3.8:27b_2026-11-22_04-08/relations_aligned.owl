@@ -1,0 +1,576 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xmlns:skos="http://www.w3.org/2004/02/skos/core#">
+    <owl:Ontology rdf:about="http://example.org/relation-extraction/relations">
+        <owl:imports rdf:resource="http://purl.obolibrary.org/obo/bfo.owl"/>
+        <owl:imports rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geodescriptionontology"/>
+        <owl:imports rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geontonet.owl"/>
+    </owl:Ontology>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_separated_by">
+        <rdfs:label xml:lang="en">is_separated_by</rdfs:label>
+        <skos:definition xml:lang="en">b is_separated_by c =Def b is a stratigraphic unit &amp; c is a stratigraphic surface &amp; b is spatially disconnected from c and c is a boundary of a geological object that is not b</skos:definition>
+        <skos:definition xml:lang="en">is_separated_by is a topological relation that ties a stratigraphic unit to a stratigraphic surface when the unit is spatially disconnected from the surface and the surface acts as a boundary for a geological object distinct from the unit.</skos:definition>
+        <rdfs:comment xml:lang="en">Genetically related strata are separated by key erosional, hiatal or depositional surfaces.</rdfs:comment>
+        <skos:example xml:lang="en">genetically related strata | is_separated_by | key erosional, hiatal or depositional surfaces</skos:example>
+        <rdfs:subPropertyOf rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geologicalspatialrelationsontology#UFRGS:GeologicalSpatialRelationsOntology_spatially_disconnected_from"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_stratigraphic_unit"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geodescriptionontology#UFRGS:GeoDescription_stratigraphic_surface"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_north_of">
+        <rdfs:label xml:lang="en">is_north_of</rdfs:label>
+        <skos:definition xml:lang="en">b is_north_of c =Def b is a geological object &amp; c is a geological object &amp; b is located in a spatial region that is north of the spatial region in which c is located at some time t</skos:definition>
+        <skos:definition xml:lang="en">is_north_of is a positional relation that places a geological object in the northern direction relative to another geological object.</skos:definition>
+        <rdfs:comment xml:lang="en">The cratonic source is located to the north of the Marine deposit.</rdfs:comment>
+        <skos:example xml:lang="en">cratonic source | is_north_of | Marine</skos:example>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_object"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_object"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_classed_as">
+        <rdfs:label xml:lang="en">is_classed_as</rdfs:label>
+        <skos:definition xml:lang="en">b is_classed_as c =Def b is a geological object &amp; c is a depositional system &amp; b is a geological object and c is a depositional system and b is an instance of the kind defined by c</skos:definition>
+        <skos:definition xml:lang="en">is_classed_as is a subsumption relation that ties a geological object to a depositional system when the object's intrinsic properties satisfy the definition of that system type.</skos:definition>
+        <rdfs:comment xml:lang="en">Unit D is classed as an entrenched slope channel-levee system.</rdfs:comment>
+        <skos:example xml:lang="en">Unit D | is_classed_as | entrenched slope channel-levee system</skos:example>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_object"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_depositional_system"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_located_in">
+        <rdfs:label xml:lang="en">is_located_in</rdfs:label>
+        <skos:definition xml:lang="en">b is_located_in c =Def b is a basin &amp; c is a geographic location &amp; there is some time t such that the spatial region which b occupies at t is continuant part of the spatial region which c occupies at t</skos:definition>
+        <skos:definition xml:lang="en">is_located_in is a location relation that ties a basin to a geographic location when the spatial region the basin occupies is part of the region the geographic location occupies.</skos:definition>
+        <rdfs:comment xml:lang="en">A geological entity is located in a larger spatial region, basin, or host stratigraphic unit.</rdfs:comment>
+        <skos:example xml:lang="en">Eocene basin | is_located_in | Svalbard</skos:example>
+        <owl:equivalentProperty rdf:resource="http://purl.obolibrary.org/obo/BFO_0000171"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_basin"/>
+        <rdfs:range rdf:resource="http://purl.obolibrary.org/obo/GAZ_00000448"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_near">
+        <rdfs:label xml:lang="en">is_near</rdfs:label>
+        <skos:definition xml:lang="en">b is_near c =Def b is a geological object &amp; c is a site &amp; b is spatially discrete from c and the distance between the spatial regions occupied by b and c at some time t is less than a threshold value d</skos:definition>
+        <skos:definition xml:lang="en">is_near is a positional relation that ties a geological object to a site when the geological object is spatially discrete from the site and the distance between them is short.</skos:definition>
+        <rdfs:comment xml:lang="en">Sediments, belts, claystones, and deposits are located a short distance from geological structures, basins, boundaries, and successions.</rdfs:comment>
+        <skos:example xml:lang="en">fold-thrust belt | is_near | Karoo Basin</skos:example>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_object"/>
+        <rdfs:range rdf:resource="http://purl.obolibrary.org/obo/BFO_0000029"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#comprises">
+        <rdfs:label xml:lang="en">comprises</rdfs:label>
+        <skos:definition xml:lang="en">b comprises c =Def b is a geological object &amp; c is an earth material &amp; b is constituted by c</skos:definition>
+        <skos:definition xml:lang="en">comprises is a constitution relation that ties a geological object to the earth material that constitutes its material basis.</skos:definition>
+        <rdfs:comment xml:lang="en">A stratigraphic whole comprises the specific sedimentary matter that constitutes its material basis at a given time.</rdfs:comment>
+        <skos:example xml:lang="en">The Cape Supergroup | comprises | 8000 m of shallow marine, deltaic and fluvial deposits</skos:example>
+        <owl:equivalentProperty rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_constituted_by"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_object"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_earth_material"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_composed_of">
+        <rdfs:label xml:lang="en">is_composed_of</rdfs:label>
+        <skos:definition xml:lang="en">b is_composed_of c =Def b is a stratigraphic unit &amp; c is a sediment &amp; b is constituted by c and c is a sediment</skos:definition>
+        <skos:definition xml:lang="en">is_composed_of is a constitution relation that ties a stratigraphic unit to sediment that constitutes its bulk.</skos:definition>
+        <rdfs:comment xml:lang="en">A stratigraphic unit is composed of the specific sedimentary material that constitutes its bulk.</rdfs:comment>
+        <skos:example xml:lang="en">Karoo Supergroup | is_composed_of | deposits</skos:example>
+        <rdfs:subPropertyOf rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_constituted_by"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_stratigraphic_unit"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_sediment"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_part_of">
+        <rdfs:label xml:lang="en">is_part_of</rdfs:label>
+        <skos:definition xml:lang="en">b is_part_of c =Def b is a formation &amp; c is a formation &amp; b is a part of c</skos:definition>
+        <skos:definition xml:lang="en">is_part_of is a mereological relation that ties a formation to a formation which it composes together with other parts.</skos:definition>
+        <rdfs:comment xml:lang="en">The lower Vischkuil Formation is a constituent part of the Vischkuil Formation.</rdfs:comment>
+        <skos:example xml:lang="en">lower Vischkuil Formation | is_part_of | Vischkuil Formation</skos:example>
+        <owl:equivalentProperty rdf:resource="http://purl.obolibrary.org/obo/BFO_0000050"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_formation"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_formation"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_interpreted_as">
+        <rdfs:label xml:lang="en">is_interpreted_as</rdfs:label>
+        <skos:definition xml:lang="en">b is_interpreted_as c =Def b is a body of rock &amp; c is a lobe unit &amp; b is a body of rock &amp; c is a lobe unit &amp; there is some geological description d such that d is about b &amp; d is about c &amp; d states that b is an instance of c</skos:definition>
+        <skos:definition xml:lang="en">is_interpreted_as is a subsumption relation that classifies a specific geological instance as an instance of a broader rigid sortal based on intrinsic properties.</skos:definition>
+        <rdfs:comment xml:lang="en">Specific geological bodies are interpreted as broader lithological or depositional classes.</rdfs:comment>
+        <skos:example xml:lang="en">tabular sandstone beds | is_interpreted_as | submarine lobe deposits</skos:example>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_body_of_rock"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_lobe_unit"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_component_of">
+        <rdfs:label xml:lang="en">is_component_of</rdfs:label>
+        <skos:definition xml:lang="en">b is_component_of c =Def b is a body of rock &amp; c is a body of rock &amp; b is a continuant part of c at some time t and b has a structural or functional place in c</skos:definition>
+        <skos:definition xml:lang="en">is_component_of is a mereological relation that ties a body of rock to a body of rock when the former has a structural or functional place in the latter.</skos:definition>
+        <rdfs:comment xml:lang="en">A geological unit is a component of a composite sequence.</rdfs:comment>
+        <skos:example xml:lang="en">a lowstand sequence set | is_component_of | a composite sequence</skos:example>
+        <rdfs:subPropertyOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000050"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_body_of_rock"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_body_of_rock"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_divided_into">
+        <rdfs:label xml:lang="en">is_divided_into</rdfs:label>
+        <skos:definition xml:lang="en">b is_divided_into c =Def b is a stratigraphic unit &amp; c is a stratigraphic unit &amp; b is a stratigraphic unit &amp; c is a stratigraphic unit &amp; c is a part of b &amp; c is defined by its depositional history</skos:definition>
+        <skos:definition xml:lang="en">is_divided_into is a mereological relation that ties a stratigraphic unit to a stratigraphic unit that is a part of it and is defined by its depositional history.</skos:definition>
+        <rdfs:comment xml:lang="en">Unit G is divided into three sand-prone lowstand systems tracts.</rdfs:comment>
+        <skos:example xml:lang="en">Unit G | is_divided_into | three sand-prone lowstand systems tracts</skos:example>
+        <rdfs:subPropertyOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000051"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_stratigraphic_unit"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_stratigraphic_unit"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_in_south">
+        <rdfs:label xml:lang="en">is_in_south</rdfs:label>
+        <skos:definition xml:lang="en">b is_in_south c =Def b is a stratigraphic unit &amp; c is a geographic location &amp; b is located in c at some time t and the spatial region occupied by b at t is situated in the southern part of the spatial region occupied by c at t</skos:definition>
+        <skos:definition xml:lang="en">is_in_south is a positional relation that ties a stratigraphic unit to a geographic location when the unit is situated in the southern part of the location at some time.</skos:definition>
+        <rdfs:comment xml:lang="en">Unit G is present in the south of the study area.</rdfs:comment>
+        <skos:example xml:lang="en">Unit G | is_in_south | study area</skos:example>
+        <rdfs:subPropertyOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000171"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_stratigraphic_unit"/>
+        <rdfs:range rdf:resource="http://purl.obolibrary.org/obo/GAZ_00000448"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#follows">
+        <rdfs:label xml:lang="en">follows</rdfs:label>
+        <skos:definition xml:lang="en">b follows c =Def b is a geological process &amp; c is a geological process &amp; b precedes c</skos:definition>
+        <skos:definition xml:lang="en">follows is a temporal relation that the first is a geological process that precedes the second.</skos:definition>
+        <rdfs:comment xml:lang="en">A later depositional event follows an earlier depositional event in the stratigraphic sequence.</rdfs:comment>
+        <skos:example xml:lang="en">a basinward-stepping stacking pattern | follows | a backstep</skos:example>
+        <owl:equivalentProperty rdf:resource="http://purl.obolibrary.org/obo/BFO_0000063"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_process"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_process"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_down_dip">
+        <rdfs:label xml:lang="en">is_down_dip</rdfs:label>
+        <skos:definition xml:lang="en">b is_down_dip c =Def b is a geological object &amp; c is a geological object &amp; b is located in c at some time t and b is positioned along the downslope direction relative to c</skos:definition>
+        <skos:definition xml:lang="en">is_down_dip is a positional relation that places a geological object at a distance along the downslope direction relative to another geological object.</skos:definition>
+        <rdfs:comment xml:lang="en">A geological feature is located at a distance along the downslope direction relative to a reference entity.</rdfs:comment>
+        <skos:example xml:lang="en">deeply entrenched channels at Ouplaas | is_down_dip | channels at Skeiding</skos:example>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_object"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_object"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_south_of">
+        <rdfs:label xml:lang="en">is_south_of</rdfs:label>
+        <skos:definition xml:lang="en">b is_south_of c =Def b is a geological object &amp; c is a geographic location &amp; b is located in a spatial region that is south of the spatial region occupied by c at some time t</skos:definition>
+        <skos:definition xml:lang="en">is_south_of is a positional relation that ties a geological object to a geographic location when the geological object lies in the southern direction relative to the geographic location.</skos:definition>
+        <rdfs:comment xml:lang="en">A geological feature is south of a geographic location or study area.</rdfs:comment>
+        <skos:example xml:lang="en">the interpreted bridge outcrop | is_south_of | Laingsburg</skos:example>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_object"/>
+        <rdfs:range rdf:resource="http://purl.obolibrary.org/obo/GAZ_00000448"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#generically_depends_on">
+        <rdfs:label xml:lang="en">generically_depends_on</rdfs:label>
+        <skos:definition xml:lang="en">b generically_depends_on c =Def b is a channel axis &amp; c is a sediment &amp; there is some time t such that c is a concretization of b at t</skos:definition>
+        <skos:definition xml:lang="en">generically_depends_on is an existential dependence relation that ties a channel axis to a sediment when the sediment is a concretization of the channel axis at some time.</skos:definition>
+        <rdfs:comment xml:lang="en">The east-west trending depoaxis generically depends on the shallow marine, deltaic and fluvial deposits.</rdfs:comment>
+        <skos:example xml:lang="en">east-west trending depoaxis | generically_depends_on | shallow marine, deltaic and fluvial deposits</skos:example>
+        <owl:equivalentProperty rdf:resource="http://purl.obolibrary.org/obo/BFO_0000084"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_channel_axis"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_sediment"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_summarized_in">
+        <rdfs:label xml:lang="en">is_summarized_in</rdfs:label>
+        <skos:definition xml:lang="en">b is_summarized_in c =Def b is a geological description &amp; c is a figure &amp; b is about c and c is a figure that presents a summary of the content of b</skos:definition>
+        <skos:definition xml:lang="en">is_summarized_in is a concretization relation that ties a geological description to a figure when the figure presents a summary of the content of the description.</skos:definition>
+        <rdfs:comment xml:lang="en">The regional geology of the Western Cape Province is summarized in Fig. 1.</rdfs:comment>
+        <skos:example xml:lang="en">The regional geology of the Western Cape Province | is_summarized_in | Fig. 1</skos:example>
+        <rdfs:subPropertyOf rdf:resource="http://purl.obolibrary.org/obo/IAO_0000136"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geodescriptionontology#UFRGS:GeoDescription_description"/>
+        <rdfs:range rdf:resource="http://purl.obolibrary.org/obo/IAO_0000308"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#has_role">
+        <rdfs:label xml:lang="en">has_role</rdfs:label>
+        <skos:definition xml:lang="en">b has_role c =Def b is a basin &amp; c is a role &amp; c is a role &amp; c inheres in b</skos:definition>
+        <skos:definition xml:lang="en">has_role is an inherence relation that ties a basin to a role that the basin bears in virtue of its tectonic setting.</skos:definition>
+        <rdfs:comment xml:lang="en">The Karoo Basin has the role of a retroarc foreland basin.</rdfs:comment>
+        <skos:example xml:lang="en">Karoo Basin | has_role | retroarc foreland basin</skos:example>
+        <owl:equivalentProperty rdf:resource="http://purl.obolibrary.org/obo/RO_0000087"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_basin"/>
+        <rdfs:range rdf:resource="http://purl.obolibrary.org/obo/BFO_0000023"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#interprets_as">
+        <rdfs:label xml:lang="en">interprets_as</rdfs:label>
+        <skos:definition xml:lang="en">b interprets_as c =Def b is a geological description &amp; c is a geological object &amp; b is a geological description &amp; c is a geological object &amp; b is about c &amp; b contains a proposition that asserts a geological interpretation of c</skos:definition>
+        <skos:definition xml:lang="en">interprets_as is a descriptive relation that ties a geological description to a geological object when the description asserts a geological interpretation of the object.</skos:definition>
+        <rdfs:comment xml:lang="en">The relation holds between a geological description and a geological object when the description asserts a specific geological interpretation or model regarding the object's formation or nature.</rdfs:comment>
+        <skos:example xml:lang="en">These and other authors | interprets_as | that the Karoo Basin developed as a retroarc foreland basin</skos:example>
+        <rdfs:subPropertyOf rdf:resource="http://purl.obolibrary.org/obo/IAO_0000136"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geodescriptionontology#UFRGS:GeoDescription_description"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_object"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_coincident_with">
+        <rdfs:label xml:lang="en">is_coincident_with</rdfs:label>
+        <skos:definition xml:lang="en">b is_coincident_with c =Def b is a geological object &amp; c is a geological object &amp; b is spatially identical to c &amp; b is not part of c &amp; c is not part of b</skos:definition>
+        <skos:definition xml:lang="en">is_coincident_with is a topological relation that ties two geological objects that occupy the same spatial region without one being a part of the other.</skos:definition>
+        <rdfs:comment xml:lang="en">The relation states that two geological objects occupy the same spatial region in the present day without one being a part of the other.</rdfs:comment>
+        <skos:example xml:lang="en">These basement blocks | is_coincident_with | the Hex River area oroclinal bend</skos:example>
+        <rdfs:subPropertyOf rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geologicalspatialrelationsontology#UFRGS:GeologicalSpatialRelationsOntology_spatially_identical_to"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_object"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_object"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_simultaneous_with">
+        <rdfs:label xml:lang="en">is_simultaneous_with</rdfs:label>
+        <skos:definition xml:lang="en">b is_simultaneous_with c =Def b is a geological process &amp; c is a geological process &amp; b occupies temporal region t and c occupies temporal region t</skos:definition>
+        <skos:definition xml:lang="en">is_simultaneous_with is a temporal relation that ties a geological process to a geological process when both occupy the same temporal region.</skos:definition>
+        <rdfs:comment xml:lang="en">Deposition of the late Carboniferous Dwyka Group is simultaneous with the migration of Gondwana over the South Pole.</rdfs:comment>
+        <skos:example xml:lang="en">Deposition of the late Carboniferous Dwyka Group | is_simultaneous_with | migration of Gondwana over the South Pole</skos:example>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_process"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_process"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#originates_from">
+        <rdfs:label xml:lang="en">originates_from</rdfs:label>
+        <skos:definition xml:lang="en">b originates_from c =Def b is an earth material &amp; c is a geological object &amp; b is generated by some geological process p and c is the source of p</skos:definition>
+        <skos:definition xml:lang="en">originates_from is a derivation relation that ties an earth material to a geological object when the material is generated by a geological process that has the object as its source.</skos:definition>
+        <rdfs:comment xml:lang="en">The rhyodacitic volcanic ash originates from volcanoes located in what is now northern Patagonia.</rdfs:comment>
+        <skos:example xml:lang="en">The rhyodacitic volcanic ash | originates_from | volcanoes</skos:example>
+        <rdfs:subPropertyOf rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_generated_by"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_earth_material"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_object"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_imaged_on">
+        <rdfs:label xml:lang="en">is_imaged_on</rdfs:label>
+        <skos:definition xml:lang="en">b is_imaged_on c =Def b is a geological structure &amp; c is a material information bearer &amp; b is concretized by c and c is a material information bearer</skos:definition>
+        <skos:definition xml:lang="en">is_imaged_on is a concretization relation that ties a geological structure to a material information bearer that realizes it as a pattern.</skos:definition>
+        <rdfs:comment xml:lang="en">The relation holds when a geological structure is realized as a pattern on a material information bearer, such as a seismic line.</rdfs:comment>
+        <skos:example xml:lang="en">sequences | is_imaged_on | conventional seismic lines</skos:example>
+        <rdfs:subPropertyOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000059"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_structure"/>
+        <rdfs:range rdf:resource="http://purl.obolibrary.org/obo/IAO_0000178"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#separates">
+        <rdfs:label xml:lang="en">separates</rdfs:label>
+        <skos:definition xml:lang="en">b separates c =Def b is a body of rock &amp; c is a body of rock &amp; b is spatially disconnected from c and there is some time t such that b and c exist at t and b is not externally connected with c</skos:definition>
+        <skos:definition xml:lang="en">separates is a positional relation that ties a body of rock to a body of rock when the first is spatially disconnected from the second and they are not externally connected with each other at some time.</skos:definition>
+        <rdfs:comment xml:lang="en">The relation holds between two distinct bodies of rock when one is positioned such that it intervenes between the other and a third body, or when they are distinct and non-adjacent in a stratigraphic sequence.</rdfs:comment>
+        <skos:example xml:lang="en">Thicker hemipelagic claystone units | separates | thicker sandstone packages</skos:example>
+        <rdfs:subPropertyOf rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geologicalspatialrelationsontology#UFRGS:GeologicalSpatialRelationsOntology_spatially_disconnected_from"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_body_of_rock"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_body_of_rock"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_overlying">
+        <rdfs:label xml:lang="en">is_overlying</rdfs:label>
+        <skos:definition xml:lang="en">b is_overlying c =Def b is a formation &amp; c is a formation &amp; b is above c and b is externally connected with c</skos:definition>
+        <skos:definition xml:lang="en">is_overlying is a topological relation that ties a formation to a formation when the first is above the second and the two are externally connected with each other.</skos:definition>
+        <rdfs:comment xml:lang="en">The Vischkuil Formation is overlying the Collingham Formation.</rdfs:comment>
+        <skos:example xml:lang="en">the Vischkuil Formation | is_overlying | the Collingham Formation</skos:example>
+        <rdfs:subPropertyOf rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geologicalspatialrelationsontology#UFRGS:GeologicalSpatialRelationsOntology_above"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_formation"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_formation"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_dominated_by">
+        <rdfs:label xml:lang="en">is_dominated_by</rdfs:label>
+        <skos:definition xml:lang="en">b is_dominated_by c =Def b is a stratigraphic unit &amp; c is a body of rock &amp; b is constituted by c and c constitutes the majority of the volume of b</skos:definition>
+        <skos:definition xml:lang="en">is_dominated_by is a mereological relation that ties a stratigraphic unit to a body of rock when the body of rock constitutes the majority of the volume of the stratigraphic unit.</skos:definition>
+        <rdfs:comment xml:lang="en">Unit A is dominated by tabular sandstone beds.</rdfs:comment>
+        <skos:example xml:lang="en">Unit A | is_dominated_by | tabular sandstone beds</skos:example>
+        <rdfs:subPropertyOf rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_constituted_by"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_stratigraphic_unit"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_body_of_rock"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#bounds">
+        <rdfs:label xml:lang="en">bounds</rdfs:label>
+        <skos:definition xml:lang="en">b bounds c =Def b is a body of rock &amp; c is a body of rock &amp; b is located in c at some time t and b occupies the axial part of c</skos:definition>
+        <skos:definition xml:lang="en">bounds is a topological relation that ties a material entity to a site when the material entity occupies the axial part of the site at some time.</skos:definition>
+        <rdfs:comment xml:lang="en">The fine-grained packages bound the sequences.</rdfs:comment>
+        <skos:example xml:lang="en">the fine-grained packages | bounds | the sequences</skos:example>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_body_of_rock"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_body_of_rock"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_transformation_of">
+        <rdfs:label xml:lang="en">is_transformation_of</rdfs:label>
+        <skos:definition xml:lang="en">b is_transformation_of c =Def b is a geological object &amp; c is a geological object &amp; b derives from c and b is a geological object and c is a geological object and there is some time t such that b exists at t and c does not exist at t and b is constituted by some earth material that is not an earth fluid and c is constituted by some earth material that is not an earth fluid</skos:definition>
+        <skos:definition xml:lang="en">is_transformation_of is a derivation relation that ties a geological object to a geological object when the first derives from the second and both are constituted by earth material that is not an earth fluid.</skos:definition>
+        <rdfs:comment xml:lang="en">The muddy debrite is the transformation of the claystone through remobilization.</rdfs:comment>
+        <skos:example xml:lang="en">muddy debrite | is_transformation_of | claystone</skos:example>
+        <rdfs:subPropertyOf rdf:resource="http://purl.obolibrary.org/obo/RO_0001000"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_object"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_object"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#incises_into">
+        <rdfs:label xml:lang="en">incises_into</rdfs:label>
+        <skos:definition xml:lang="en">b incises_into c =Def b is a geological boundary &amp; c is a body of rock &amp; b is located in c at some time t and b penetrates the interior of c</skos:definition>
+        <skos:definition xml:lang="en">incises_into is a topological relation that ties a geological boundary to a body of rock by cutting into its interior.</skos:definition>
+        <rdfs:comment xml:lang="en">The Unit D composite sequence boundary incises into the lower sequence of the Unit C composite sequence.</rdfs:comment>
+        <skos:example xml:lang="en">Unit D composite sequence boundary | incises_into | lower sequence of the Unit C composite sequence</skos:example>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_boundary"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_body_of_rock"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#cuts_beneath">
+        <rdfs:label xml:lang="en">cuts_beneath</rdfs:label>
+        <skos:definition xml:lang="en">b cuts_beneath c =Def b is a geological boundary &amp; c is a channel base &amp; b is located in c at some time t and b is a truncation surface of the material entity that constitutes the base of the levee unit of which c is part</skos:definition>
+        <skos:definition xml:lang="en">cuts_beneath is a positional relation that ties a geological boundary to a channel base when the boundary is located lower along the gravitational vertical relative to the base and truncates the underlying material.</skos:definition>
+        <rdfs:comment xml:lang="en">The relation holds when a geological boundary is located vertically lower than a channel base, specifically indicating that the boundary truncates or incises the material underlying the base.</rdfs:comment>
+        <skos:example xml:lang="en">the surface | cuts_beneath | the base of the external levee</skos:example>
+        <rdfs:subPropertyOf rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geologicalspatialrelationsontology#UFRGS:GeologicalSpatialRelationsOntology_below"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_boundary"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_channel_base"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_flanked_by">
+        <rdfs:label xml:lang="en">is_flanked_by</rdfs:label>
+        <skos:definition xml:lang="en">b is_flanked_by c =Def b is a body of rock &amp; c is a body of rock &amp; b is externally connected with c and b and c do not share any spatial part at any time t</skos:definition>
+        <skos:definition xml:lang="en">is_flanked_by is a topological relation that ties a body of rock to another body of rock that lies adjacent to it along a shared boundary without sharing interior volume.</skos:definition>
+        <rdfs:comment xml:lang="en">The channel-fills are flanked by a thick succession of sandstones and siltstones.</rdfs:comment>
+        <skos:example xml:lang="en">channel-fills | is_flanked_by | thick succession of laterally extensive thin-bedded very fine-grained sandstones and siltstones</skos:example>
+        <rdfs:subPropertyOf rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geologicalspatialrelationsontology#UFRGS:GeologicalSpatialRelationsOntology_externally_connected_with"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_body_of_rock"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_body_of_rock"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#supports">
+        <rdfs:label xml:lang="en">supports</rdfs:label>
+        <skos:definition xml:lang="en">b supports c =Def b is a dimension &amp; c is a geological description &amp; b is a dimension &amp; c is a geological description &amp; c is about some geological object d &amp; b inheres in d &amp; c is an interpretation of d</skos:definition>
+        <skos:definition xml:lang="en">supports is a descriptive relation that ties a dimension to a geological description when the description is an interpretation of the bearer of the dimension.</skos:definition>
+        <rdfs:comment xml:lang="en">The thickness of the unit supports the interpretation that Unit D is a lowstand sequence set.</rdfs:comment>
+        <skos:example xml:lang="en">the thickness of the unit | supports | the interpretation that Unit D is a lowstand sequence set</skos:example>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_dimension"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geodescriptionontology#UFRGS:GeoDescription_description"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_finer_grained">
+        <rdfs:label xml:lang="en">is_finer_grained</rdfs:label>
+        <skos:definition xml:lang="en">b is_finer_grained c =Def b is a stratigraphic unit &amp; c is a stratigraphic unit &amp; there is some quality q1 and some quality q2 such that q1 is a grain size quality of b and q2 is a grain size quality of c and the magnitude of q1 is less than the magnitude of q2</skos:definition>
+        <skos:definition xml:lang="en">is_finer_grained is a comparative relation that ties a stratigraphic unit to another stratigraphic unit when the grain size of the first is smaller than the grain size of the second.</skos:definition>
+        <rdfs:comment xml:lang="en">Unit G is finer grained than Units E or F.</rdfs:comment>
+        <skos:example xml:lang="en">Unit G | is_finer_grained | Units E or F</skos:example>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_stratigraphic_unit"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_stratigraphic_unit"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_overlain_by">
+        <rdfs:label xml:lang="en">is_overlain_by</rdfs:label>
+        <skos:definition xml:lang="en">b is_overlain_by c =Def b is a body of rock &amp; c is a body of rock &amp; b is located in c at some time t and b is below c at t</skos:definition>
+        <skos:definition xml:lang="en">is_overlain_by is a topological relation that ties a body of rock to a body of rock when the first is located in the second at some time and the first is below the second at that time.</skos:definition>
+        <rdfs:comment xml:lang="en">The relation states that the subject body of rock is stratigraphically beneath the object body of rock, sharing a boundary.</rdfs:comment>
+        <skos:example xml:lang="en">basal frontal lobe deposits | is_overlain_by | levee-confined channel complexes</skos:example>
+        <rdfs:subPropertyOf rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geologicalspatialrelationsontology#UFRGS:GeologicalSpatialRelationsOntology_below"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_body_of_rock"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_body_of_rock"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#participates_in">
+        <rdfs:label xml:lang="en">participates_in</rdfs:label>
+        <skos:definition xml:lang="en">b participates_in c =Def b is a geological object &amp; c is a geological process &amp; b participates in c</skos:definition>
+        <skos:definition xml:lang="en">participates_in is a participation relation that ties a geological object to a geological process in whose unfolding it is involved at some time.</skos:definition>
+        <rdfs:comment xml:lang="en">The Mississippi Fan participates in transgression as the entity active during that process.</rdfs:comment>
+        <skos:example xml:lang="en">The Mississippi Fan | participates_in | transgression</skos:example>
+        <owl:equivalentProperty rdf:resource="http://purl.obolibrary.org/obo/BFO_0000056"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_object"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_process"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_more_compacted">
+        <rdfs:label xml:lang="en">is_more_compacted</rdfs:label>
+        <skos:definition xml:lang="en">b is_more_compacted c =Def b is a geological object &amp; c is a geological object &amp; b is a geological object &amp; c is a geological object &amp; b is not identical to c &amp; the degree of compaction of b is greater than the degree of compaction of c</skos:definition>
+        <skos:definition xml:lang="en">is_more_compacted is a comparative relation that ties two geological objects when the degree of compaction of the first exceeds that of the second.</skos:definition>
+        <rdfs:comment xml:lang="en">The coeval mud-prone succession to the north underwent more compaction than the sandstone-prone southern succession.</rdfs:comment>
+        <skos:example xml:lang="en">the coeval mud-prone succession to the north | is_more_compacted | the sandstone-prone southern succession</skos:example>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_object"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_object"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#creates">
+        <rdfs:label xml:lang="en">creates</rdfs:label>
+        <skos:definition xml:lang="en">b creates c =Def b is a geological process &amp; c is a quality &amp; b is a geological process &amp; c is a quality &amp; there is some time t such that c comes into existence at t in virtue of b</skos:definition>
+        <skos:definition xml:lang="en">creates is a generation relation that ties a geological process to a quality that comes into being for the first time through the process rather than being altered or moved by it.</skos:definition>
+        <rdfs:comment xml:lang="en">Compaction creates a local higher gradient slope.</rdfs:comment>
+        <skos:example xml:lang="en">compaction | creates | a local higher gradient slope</skos:example>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_process"/>
+        <rdfs:range rdf:resource="http://purl.obolibrary.org/obo/BFO_0000019"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_followed_by">
+        <rdfs:label xml:lang="en">is_followed_by</rdfs:label>
+        <skos:definition xml:lang="en">b is_followed_by c =Def b is a process &amp; c is a process &amp; b precedes c</skos:definition>
+        <skos:definition xml:lang="en">is_followed_by is a temporal relation that ties an occurrent to another whose beginning comes after its own end.</skos:definition>
+        <rdfs:comment xml:lang="en">The relation states that the increased efficiency of the delivery route is followed by a resetting and major landward shift of the deltas.</rdfs:comment>
+        <skos:example xml:lang="en">increased efficiency of the delivery route | is_followed_by | a ‘resetting’ and major landward shift of the deltas</skos:example>
+        <owl:equivalentProperty rdf:resource="http://purl.obolibrary.org/obo/BFO_0000063"/>
+        <rdfs:domain rdf:resource="http://purl.obolibrary.org/obo/BFO_0000015"/>
+        <rdfs:range rdf:resource="http://purl.obolibrary.org/obo/BFO_0000015"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_less_than">
+        <rdfs:label xml:lang="en">is_less_than</rdfs:label>
+        <skos:definition xml:lang="en">b is_less_than c =Def b is a geological description &amp; c is a geological description &amp; b is a geological description &amp; c is a geological description &amp; b has a lower value of a shared quality than c</skos:definition>
+        <skos:definition xml:lang="en">is_less_than is a comparative relation that orders two geological descriptions by a strict inequality where the first has a lower value of a shared quality than the second.</skos:definition>
+        <rdfs:comment xml:lang="en">The detailed record for southern Africa is less complete than the record for South America and Antarctica.</rdfs:comment>
+        <skos:example xml:lang="en">The detailed record for southern Africa | is_less_than | the record for South America and Antarctica</skos:example>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geodescriptionontology#UFRGS:GeoDescription_description"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geodescriptionontology#UFRGS:GeoDescription_description"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_about">
+        <rdfs:label xml:lang="en">is_about</rdfs:label>
+        <skos:definition xml:lang="en">b is_about c =Def b is a figure &amp; c is a geological site &amp; b is a figure &amp; c is a geological site &amp; b is about c</skos:definition>
+        <skos:definition xml:lang="en">is_about is a denotation relation that ties a figure to a geological site when the figure is about the geological site.</skos:definition>
+        <rdfs:comment xml:lang="en">Figure 1 is about the regional geology of the Western Cape Province.</rdfs:comment>
+        <skos:example xml:lang="en">Fig. 1 | is_about | the regional geology of the Western Cape Province</skos:example>
+        <owl:equivalentProperty rdf:resource="http://purl.obolibrary.org/obo/IAO_0000136"/>
+        <rdfs:domain rdf:resource="http://purl.obolibrary.org/obo/IAO_0000308"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_geological_site"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#produces">
+        <rdfs:label xml:lang="en">produces</rdfs:label>
+        <skos:definition xml:lang="en">b produces c =Def b is a geological process &amp; c is a geological object &amp; c is generated by b</skos:definition>
+        <skos:definition xml:lang="en">produces is a generation relation that ties an occurrent to a continuant that begins to exist as its outcome, the continuant not having existed when the occurrent began.</skos:definition>
+        <rdfs:comment xml:lang="en">The relation states that a geological process generates a geological object as its outcome.</rdfs:comment>
+        <skos:example xml:lang="en">large-scale subsidence | produces | a series of interconnected marine basins</skos:example>
+        <rdfs:subPropertyOf rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_generated_by"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_process"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_object"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_adjacent_to">
+        <rdfs:label xml:lang="en">is_adjacent_to</rdfs:label>
+        <skos:definition xml:lang="en">b is_adjacent_to c =Def b is a geological object &amp; c is a geological object &amp; b is externally connected with c</skos:definition>
+        <skos:definition xml:lang="en">is_adjacent_to is a topological relation that ties a geological object to a geological object when they share a boundary without sharing any interior point.</skos:definition>
+        <rdfs:comment xml:lang="en">A geological structure is adjacent to a basin margin or another geological body.</rdfs:comment>
+        <skos:example xml:lang="en">fold-thrust belt | is_adjacent_to | southern margin of the basin</skos:example>
+        <rdfs:subPropertyOf rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geologicalspatialrelationsontology#UFRGS:GeologicalSpatialRelationsOntology_externally_connected_with"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_object"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_object"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#forms">
+        <rdfs:label xml:lang="en">forms</rdfs:label>
+        <skos:definition xml:lang="en">b forms c =Def b is a geological process &amp; c is a geological object &amp; c is generated by b and c acquires its form through b</skos:definition>
+        <skos:definition xml:lang="en">forms is a generation relation that ties a geological process to a geological object that acquires its form and begins to exist through that process.</skos:definition>
+        <rdfs:comment xml:lang="en">A geological process generates a geological object that acquires its form and begins to exist through that process.</rdfs:comment>
+        <skos:example xml:lang="en">Northward subduction of the Panthalassan plate | forms | a magmatic arc</skos:example>
+        <rdfs:subPropertyOf rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_generated_by"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_process"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_object"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#interprets">
+        <rdfs:label xml:lang="en">interprets</rdfs:label>
+        <skos:definition xml:lang="en">b interprets c =Def b is a geological description &amp; c is a geological process &amp; b is a geological description &amp; c is a geological process &amp; b is about c &amp; b is a document that expresses an interpretation of c</skos:definition>
+        <skos:definition xml:lang="en">interprets is a descriptive relation that ties a geological description to a geological process when the description expresses an interpretation of the process.</skos:definition>
+        <rdfs:comment xml:lang="en">A geological description interprets a geological process by ascribing a specific nature or meaning to it.</rdfs:comment>
+        <skos:example xml:lang="en">Tankard et al. | interprets | Karoo basin subsidence</skos:example>
+        <rdfs:subPropertyOf rdf:resource="http://purl.obolibrary.org/obo/IAO_0000136"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geodescriptionontology#UFRGS:GeoDescription_description"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_process"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_similar_to">
+        <rdfs:label xml:lang="en">is_similar_to</rdfs:label>
+        <skos:definition xml:lang="en">b is_similar_to c =Def b is an object aggregate &amp; c is an object aggregate &amp; b and c are distinct object aggregates and there is some time t such that the qualitative values of b and c at t are close but not identical</skos:definition>
+        <skos:definition xml:lang="en">is_similar_to is a comparative relation that ties two distinct object aggregates whose qualitative values are close but not identical.</skos:definition>
+        <rdfs:comment xml:lang="en">Faunal assemblages, sediments, geological units, characteristics, stratigraphic positions, and composite sequence sets are similar to their counterparts.</rdfs:comment>
+        <skos:example xml:lang="en">faunal assemblage | is_similar_to | assemblage recorded in the Irati Formation</skos:example>
+        <rdfs:domain rdf:resource="http://purl.obolibrary.org/obo/BFO_0000027"/>
+        <rdfs:range rdf:resource="http://purl.obolibrary.org/obo/BFO_0000027"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#has_part">
+        <rdfs:label xml:lang="en">has_part</rdfs:label>
+        <skos:definition xml:lang="en">b has_part c =Def b is an object aggregate &amp; c is an object aggregate &amp; b has part c</skos:definition>
+        <skos:definition xml:lang="en">has_part is a mereological relation that ties a whole to its constituent parts.</skos:definition>
+        <rdfs:comment xml:lang="en">The relation states that a composite geological entity, such as a systems tract, has constituent parts, such as lobe deposits, as its components.</rdfs:comment>
+        <skos:example xml:lang="en">lowstand systems tract | has_part | distributive lobe deposits</skos:example>
+        <owl:equivalentProperty rdf:resource="http://purl.obolibrary.org/obo/BFO_0000051"/>
+        <rdfs:domain rdf:resource="http://purl.obolibrary.org/obo/BFO_0000027"/>
+        <rdfs:range rdf:resource="http://purl.obolibrary.org/obo/BFO_0000027"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_filled_by">
+        <rdfs:label xml:lang="en">is_filled_by</rdfs:label>
+        <skos:definition xml:lang="en">b is_filled_by c =Def b is a channel unit &amp; c is a sedimentary rock &amp; b is constituted by c and b is a channel unit and c is a sedimentary rock</skos:definition>
+        <skos:definition xml:lang="en">is_filled_by is a constitution relation that ties a channel unit to a sedimentary rock that occupies its interior volume.</skos:definition>
+        <rdfs:comment xml:lang="en">The relation states that a channel unit is filled by a specific sedimentary rock, such as amalgamated sandstone, occupying its interior volume.</rdfs:comment>
+        <skos:example xml:lang="en">B2 channel-fills at Skeiding | is_filled_by | amalgamated sandstone</skos:example>
+        <rdfs:subPropertyOf rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_constituted_by"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_channel_unit"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_sedimentary_rock"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_cut_by">
+        <rdfs:label xml:lang="en">is_cut_by</rdfs:label>
+        <skos:definition xml:lang="en">b is_cut_by c =Def b is a geological object &amp; c is a geological object &amp; b is a geological object &amp; c is a geological object &amp; there is some time t such that b and c are spatially discrete from each other at t &amp; c is a channel unit or an erosional feature &amp; the spatial region occupied by c at t intersects the spatial region occupied by b at t in a manner that truncates or divides b</skos:definition>
+        <skos:definition xml:lang="en">is_cut_by is a topological relation that ties a geological object to a geological object when the second truncates or divides the first.</skos:definition>
+        <rdfs:comment xml:lang="en">Stratigraphic bodies are cut by erosion surfaces or channels that truncate or divide them.</rdfs:comment>
+        <skos:example xml:lang="en">intraslope lobe | is_cut_by | sand-filled channels</skos:example>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_object"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_object"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_bounded_by">
+        <rdfs:label xml:lang="en">is_bounded_by</rdfs:label>
+        <skos:definition xml:lang="en">b is_bounded_by c =Def b is a channel unit &amp; c is a geological boundary &amp; c is a 2D boundary of b</skos:definition>
+        <skos:definition xml:lang="en">is_bounded_by is a topological relation that ties a channel unit to a geological boundary that forms its physical limit.</skos:definition>
+        <rdfs:comment xml:lang="en">A channel unit is bounded by a geological boundary that forms its physical limit.</rdfs:comment>
+        <skos:example xml:lang="en">symmetrical channel-fills | is_bounded_by | main composite erosion surface</skos:example>
+        <rdfs:subPropertyOf rdf:resource="http://purl.obolibrary.org/obo/RO_0002002"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_channel_unit"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_boundary"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#overlies">
+        <rdfs:label xml:lang="en">overlies</rdfs:label>
+        <skos:definition xml:lang="en">b overlies c =Def b is a body of rock &amp; c is a body of rock &amp; b is above c and b is externally connected with c</skos:definition>
+        <skos:definition xml:lang="en">overlies is a topological relation that ties a body of rock to a body of rock when the first is positioned directly above the second and they are externally connected.</skos:definition>
+        <rdfs:comment xml:lang="en">A stratigraphic body overlies the distinct body immediately beneath it in a vertical sequence.</rdfs:comment>
+        <skos:example xml:lang="en">Whitehill Formation | overlies | Prince Albert Formation</skos:example>
+        <rdfs:subPropertyOf rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geologicalspatialrelationsontology#UFRGS:GeologicalSpatialRelationsOntology_above"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_body_of_rock"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_body_of_rock"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#derived_from">
+        <rdfs:label xml:lang="en">derived_from</rdfs:label>
+        <skos:definition xml:lang="en">b derived_from c =Def b is a sediment &amp; c is a geological object &amp; b is a sediment &amp; c is a geological object &amp; there is some time t such that b derives from c at t &amp; b is a marine sedimentary deposit &amp; c is a cratonic source</skos:definition>
+        <skos:definition xml:lang="en">derived_from is a derivation relation that ties a sediment to a geological object when the sediment is a marine sedimentary deposit and the geological object is a cratonic source.</skos:definition>
+        <rdfs:comment xml:lang="en">Marine sedimentary deposits are derived from a cratonic source to the north.</rdfs:comment>
+        <skos:example xml:lang="en">Marine sedimentary deposits | derived_from | cratonic source</skos:example>
+        <rdfs:subPropertyOf rdf:resource="http://purl.obolibrary.org/obo/RO_0001000"/>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_sediment"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/geocoreontology#UFRGS:GeoCoreOntology_geological_object"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_thinner_than">
+        <rdfs:label xml:lang="en">is_thinner_than</rdfs:label>
+        <skos:definition xml:lang="en">b is_thinner_than c =Def b is a body of rock &amp; c is a body of rock &amp; there is some quality q1 and some quality q2 such that q1 is a dimension inhering in b, q2 is a dimension inhering in c, and the magnitude of q1 is less than the magnitude of q2</skos:definition>
+        <skos:definition xml:lang="en">is_thinner_than is a comparative relation that the thickness of the first is less than the thickness of the second.</skos:definition>
+        <rdfs:comment xml:lang="en">Claystones separating constituent packages are thinner than regional claystones separating sandstone-dominated packages.</rdfs:comment>
+        <skos:example xml:lang="en">claystones separating constituent packages | is_thinner_than | regional claystones separating sandstone-dominated packages</skos:example>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_body_of_rock"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_body_of_rock"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://example.org/relation-extraction/relations#is_thicker_than">
+        <rdfs:label xml:lang="en">is_thicker_than</rdfs:label>
+        <skos:definition xml:lang="en">b is_thicker_than c =Def b is a body of rock &amp; c is a body of rock &amp; there is some time t such that the thickness of b at t is greater than the thickness of c at t</skos:definition>
+        <skos:definition xml:lang="en">is_thicker_than is a comparative relation that the thickness of the first is greater than the thickness of the second.</skos:definition>
+        <rdfs:comment xml:lang="en">Hemipelagic claystone capping composite sequences is thicker than claystones capping constituent sequences.</rdfs:comment>
+        <skos:example xml:lang="en">hemipelagic claystone capping composite sequences | is_thicker_than | claystones capping constituent sequences</skos:example>
+        <rdfs:domain rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_body_of_rock"/>
+        <rdfs:range rdf:resource="https://www.inf.ufrgs.br/bdi/ontologies/georeservoirontology#UFRGS:GeoReservoirOntology_body_of_rock"/>
+    </owl:ObjectProperty>
+</rdf:RDF>

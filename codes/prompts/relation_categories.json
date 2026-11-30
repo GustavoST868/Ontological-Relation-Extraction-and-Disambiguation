@@ -1,0 +1,747 @@
+{
+  "about": "The relation typology: one kind of relation per category, one extraction request per category. 'definition', 'narrative' and 'common_relations', the most common and most general relations of the category, each with an Aristotelian definition by nearest genus and differentia whose first relatum is the subject of a triple and second its object, go into the extraction prompt; 'genus' is the genus the definitions of the category must name, and 'genus_words' the words the validator accepts in their first sentence; 'example', 'split_from' and 'references' reach no prompt. References marked [rag] are in rag/Paper Ontology/.",
+  "rag_sources": {
+    "ontology_relations.pdf": "Smith et al. (2005)",
+    "Relations in Ontology-Driven Conceptual Modeling.pdf": "Fonseca et al. (2019)",
+    "TaxonomyPart_wholeShimizu.pdf": "Shimizu, Hitzler and Paul (2018)",
+    "978-3-540-92673-3.pdf": "Staab and Studer (eds.), Handbook on Ontologies (2009)"
+  },
+  "categories": [
+    {
+      "name": "Subsumption",
+      "genus": "subsumption relation",
+      "genus_words": [
+        "subsumption",
+        "taxonomic"
+      ],
+      "definition": "These relations form the backbone of an ontology by establishing a type hierarchy in which a more specific class inherits all the properties of a more general class. At the level of universals, the subsumption relation is defined by a logical structure according to which every instance of the specific type, at any point in its existence, is also an instance of the more general type. This structure enables the logical categorization of knowledge into decreasing levels of generality, ensuring semantic consistency and the inheritance of axioms. Subsumption relations are internal and non-descriptive, as they are defined entirely by the intrinsic properties of the types involved, without requiring tropes or intermediary entities to establish their truth.",
+      "example": "As an example, we can state that Human \"is_a\" Mammal, indicating that every individual instantiating the Human universal also instantiates the Mammal universal. Likewise, we can state that Cell \"is_a\" Biological Component, representing that every cell is a type of biological component.",
+      "common_relations": [
+        {
+          "name": "is_a",
+          "definition": "is_a is the subsumption relation that ties a more specific universal to a more general one when every instance of the first is, at every time it exists, also an instance of the second."
+        },
+        {
+          "name": "is_subclass_of",
+          "definition": "is_subclass_of is the subsumption relation that ties a class to a wider class whose extension includes its own, so that it inherits every axiom of the wider class."
+        },
+        {
+          "name": "is_kind_of",
+          "definition": "is_kind_of is the subsumption relation that ties a rigid sortal to a wider rigid sortal from which it inherits its principle of identity, its instances belonging to both essentially."
+        },
+        {
+          "name": "is_subtype_of",
+          "definition": "is_subtype_of is the subsumption relation that ties a type to its immediate supertype, the subtype adding to the essence of the supertype a differentia that sets it apart from its siblings."
+        }
+      ],
+      "narrative": "Consider how a sample of granite belongs to the wider group of igneous rocks. Whatever piece of granite one might examine turns out, at the same time, to be an igneous rock, sharing every general property that characterizes that broader group. In much the same way, a crystal of quartz can be understood as belonging to the wider group of silicate minerals, since any quartz crystal one might point to already carries the defining characteristics of the silicate family it falls under.",
+      "references": [
+        "Smith, B., Ceusters, W., Klagges, B., Koehler, J., Kumar, A., Lomax, J., Mungall, C., Neuhaus, F., Rector, A. L. and Rosse, C. (2005). Relations in biomedical ontologies. Genome Biology 6(5), R46. [rag] -- is_a between universals: every instance of C is, at every time it exists, an instance of C1.",
+        "Guarino, N. and Welty, C. (2009). An overview of OntoClean. In Staab, S. and Studer, R. (eds.), Handbook on Ontologies, 2nd ed., Springer, 201-220. [rag] -- the rigidity, identity and unity constraints a correct subsumption must respect.",
+        "Arp, R., Smith, B. and Spear, A. D. (2015). Building Ontologies with Basic Formal Ontology. MIT Press. -- is_a as the backbone of an ontology, inheritance of axioms.",
+        "Fonseca, C. M., Porello, D., Guizzardi, G., Almeida, J. P. A. and Guarino, N. (2019). Relations in ontology-driven conceptual modeling. ER 2019, LNCS 11788, 28-42. [rag] -- subsumption as an internal, non-descriptive relation."
+      ]
+    },
+    {
+      "name": "Mereological Relations",
+      "genus": "mereological relation",
+      "genus_words": [
+        "mereological",
+        "parthood",
+        "part-whole"
+      ],
+      "definition": "These relations capture the composition of an entity by its parts, where each part is an entity of the same broad category as the whole and the whole is more than any one of its parts. The component and integral object relation covers parts with a structural or functional place in the whole, as a hand is part of an arm. The member and collection relation holds when individuals belong to a whole without a functional role in it, as a tree is a member of a forest. The portion and mass relation holds when a part is a homogeneous quantity separable from a mass, as a slice is a portion of a cake. The feature and activity relation holds when a phase or step is part of a process, as paying is part of buying. The place and area relation holds when one area is part of a larger area, as Madrid lies within Spain. Parthood is transitive within one of these kinds but not across them. The matter an entity is made of is not one of its parts, which is constitution, and an object that merely lies in a place is not a part of it, which is location.",
+      "example": "As an example, we can state that Nucleus \"part_of\" Cell, indicating that every instance of a nucleus, at any point in its existence, is part of some instance of a cell. Likewise, Childhood \"part_of\" Life represents a part-whole relation between processes, in which every instance of childhood is a temporal part of an instance of life. We can also cite Tree \"member_of\" Forest, a member and collection relation.",
+      "common_relations": [
+        {
+          "name": "is_part_of",
+          "definition": "is_part_of is the mereological relation that ties a part to a whole of the same ontological category which it composes together with other parts, transitive within one kind of parthood."
+        },
+        {
+          "name": "has_part",
+          "definition": "has_part is the mereological relation, converse of is_part_of, that ties a whole to each of the parts that compose it."
+        },
+        {
+          "name": "is_component_of",
+          "definition": "is_component_of is the parthood that ties a component to an integral object, distinguished from the other parthoods by the component having a structural or functional place in the whole."
+        },
+        {
+          "name": "is_member_of",
+          "definition": "is_member_of is the parthood that ties an individual to a collection, distinguished by the member being of the same kind as its fellows and having no functional place in the whole."
+        },
+        {
+          "name": "is_portion_of",
+          "definition": "is_portion_of is the parthood that ties a quantity to the mass from which it is separable, distinguished by the portion being homogeneous with the whole and of the same kind of matter."
+        }
+      ],
+      "narrative": "Think of a mineral grain embedded within a larger rock sample. The grain exists as one constituent piece of the sample, contributing to the whole without being identical to it. In a similar way, a single rock stratum can be understood as one among several layers making up a wider sedimentary sequence, and a single tree can be seen as one among many individuals that together make up a forest.",
+      "references": [
+        "Winston, M. E., Chaffin, R. and Herrmann, D. (1987). A taxonomy of part-whole relations. Cognitive Science 11(4), 417-444. -- the kinds component/integral object, member/collection, portion/mass, feature/activity and place/area; transitivity holds within one kind and fails across kinds.",
+        "Shimizu, C., Hitzler, P. and Paul, C. (2018). Ontology design patterns for Winston's taxonomy of part-whole-relationships. WOP 2018 (ISWC workshop). [rag]",
+        "Keet, C. M. and Artale, A. (2008). Representing and reasoning over a taxonomy of part-whole relations. Applied Ontology 3(1-2), 91-110. -- stuff/object (\"made of\") is constitution and not mereological parthood, which is why the stuff/object kind of Winston now belongs to \"Constitution Relations\".",
+        "Simons, P. (1987). Parts: A Study in Ontology. Clarendon Press. -- the formal properties of parthood (reflexive, antisymmetric, transitive).",
+        "Smith et al. (2005) [rag] -- part_of between instances and between universals."
+      ]
+    },
+    {
+      "name": "Topological Relations",
+      "genus": "topological relation",
+      "genus_words": [
+        "topological",
+        "mereotopological"
+      ],
+      "definition": "These relations describe how two entities stand with respect to connection, contact, overlap, separation and enclosure, the qualitative spatial properties that remain unchanged when the entities are stretched, bent or moved without being torn apart or joined together. They rest on the primitive relation of connection, from which disconnection, external connection, partial overlap, tangential and non-tangential proper parthood and equality are defined, as in the Region Connection Calculus and in mereotopology. In running text they say that two bodies touch along a shared boundary without sharing any interior, as adjacent_to, that they share some of their volume, as overlaps_with, that they are continuous with one another, that one bounds, surrounds or encloses the other, or that they are separated and never touch. They say nothing about direction, orientation or distance, which are positional, nor about the place an entity occupies, which is location.",
+      "example": "As an example, we can state that Sedimentary Layer \"adjacent_to\" Sedimentary Layer, representing two layers that share a boundary without sharing any material. Likewise, Lobe \"overlaps_with\" Lobe represents two amalgamated lobes that share part of their volume. We can also cite Channel Fill \"connected_to\" Lobe, representing physical continuity between the two bodies, and Fault \"bounds\" Sub-basin, representing a body that forms the boundary of another.",
+      "common_relations": [
+        {
+          "name": "is_connected_to",
+          "definition": "is_connected_to is the topological relation, primitive in mereotopology, that ties two bodies whose closures share at least one point, so that no gap separates them."
+        },
+        {
+          "name": "is_adjacent_to",
+          "definition": "is_adjacent_to is the topological relation of external connection that ties two bodies sharing a boundary without sharing any interior point."
+        },
+        {
+          "name": "overlaps_with",
+          "definition": "overlaps_with is the topological relation of partial overlap that ties two bodies sharing some interior while neither is a part of the other."
+        },
+        {
+          "name": "is_disjoint_from",
+          "definition": "is_disjoint_from is the topological relation of disconnection that ties two bodies sharing neither interior nor boundary."
+        },
+        {
+          "name": "bounds",
+          "definition": "bounds is the topological relation that ties an entity to another whose boundary, wholly or in part, it forms."
+        },
+        {
+          "name": "surrounds",
+          "definition": "surrounds is the topological relation of enclosure that ties an entity to another that it encloses on every side without the second being part of it."
+        }
+      ],
+      "narrative": "Picture two sandstone bodies stacked so closely that they share a common surface, yet no grain belongs to both of them. Compare this with two sand bodies whose deposits merge into each other, so that a part of the volume belongs to both at once, or with a thin mud drape lying between two sand bodies so that they never touch at any point. A channel fill passing without a break into the sand sheet beyond its mouth illustrates the same concern with whether entities touch, merge or stay apart.",
+      "split_from": "Topological and Positional Spatial Relations",
+      "references": [
+        "Randell, D. A., Cui, Z. and Cohn, A. G. (1992). A spatial logic based on regions and connection. KR'92, 165-176. -- the Region Connection Calculus: connection as the primitive, and DC, EC, PO, TPP, NTPP, EQ with their inverses defined from it.",
+        "Egenhofer, M. J. and Franzosa, R. D. (1991). Point-set topological spatial relations. International Journal of Geographical Information Systems 5(2), 161-174. -- relations defined by the intersections of boundaries and interiors (disjoint, meet, overlap, covers, inside, equal).",
+        "Smith, B. (1996). Mereotopology: a theory of parts and boundaries. Data & Knowledge Engineering 20(3), 287-303. -- connection, boundary and interior added to parthood.",
+        "Casati, R. and Varzi, A. C. (1999). Parts and Places: The Structures of Spatial Representation. MIT Press. -- topology kept apart from mereology and from location.",
+        "Cohn, A. G. and Renz, J. (2008). Qualitative spatial representation and reasoning. In van Harmelen, F. et al. (eds.), Handbook of Knowledge Representation, Elsevier, 551-596. -- topology as the spatial aspect invariant under continuous deformation, as opposed to orientation and distance.",
+        "Smith et al. (2005) [rag] -- adjacent_to: proximity without overlap."
+      ]
+    },
+    {
+      "name": "Location Relations",
+      "genus": "location relation",
+      "genus_words": [
+        "location",
+        "locational"
+      ],
+      "definition": "These relations tie an entity to the place where it is, answering where the entity lies rather than how it touches or faces another. The primitive location relation connects a continuant to the spatial region it exactly occupies at a time, and the derived relation located_in holds when the region occupied by one entity is part of the region occupied by another, as a nucleus is located in a cell. Location is exact when the two regions coincide and inexact when the first is a proper part of the second, and contained_in further requires the located entity to lie in a cavity or medium of its host without being part of it, as oil is contained in pore space. Processes are located as well, as a process occurs in the site where it unfolds. Lying in a place is not being part of it, which is mereological, and lying above, beside or far from something is positional.",
+      "example": "As an example, we can state that Nucleus \"located_in\" Cell, indicating that every instance of a nucleus is located in some instance of a cell. Likewise, Sedimentary Basin \"located_in\" Geographic Region represents that every sedimentary basin occupies a spatial region contained within the region occupied by the corresponding geographic region. We can also cite Oil \"contained_in\" Pore Space, representing an entity held in a cavity of its host, and Deposition \"occurs_in\" Basin Floor, representing the location of a process.",
+      "common_relations": [
+        {
+          "name": "is_located_in",
+          "definition": "is_located_in is the location relation that ties a continuant to another continuant when the spatial region the first occupies is part of the region the second occupies."
+        },
+        {
+          "name": "is_contained_in",
+          "definition": "is_contained_in is the location relation that ties a continuant to the host in whose cavity or medium it lies, distinguished by the located entity not being part of its host."
+        },
+        {
+          "name": "occurs_in",
+          "definition": "occurs_in is the location relation that ties an occurrent to the independent continuant or site within which it unfolds."
+        },
+        {
+          "name": "occupies",
+          "definition": "occupies is the location relation that ties a material entity to the spatial region that it exactly fills at a time."
+        },
+        {
+          "name": "is_location_of",
+          "definition": "is_location_of is the location relation, converse of is_located_in, that ties a continuant to another whose occupied region is part of its own."
+        }
+      ],
+      "narrative": "Picture a sedimentary basin positioned within the boundaries of a wider geographic region, so that the area it covers falls entirely inside the larger one. Think also of water held in the open spaces between the grains of a rock, present there without being a piece of the rock itself, or of a sand body that sits somewhere on the floor of a deep basin. In each case one thing is found in the place taken up by another.",
+      "split_from": "Topological and Positional Spatial Relations",
+      "references": [
+        "Smith et al. (2005) [rag] -- the primitive \"c located_in r at t\" between a continuant and its exact region, the derived located_in between continuants (region of the first part of the region of the second), and contained_in (located in without overlapping, as blood in a vessel lumen).",
+        "Casati, R. and Varzi, A. C. (1999). Parts and Places. MIT Press. -- location as a relation between an entity and its place, distinct from parthood and from topology; exact, weak and partial location.",
+        "Donnelly, M. (2004). A formal theory for reasoning about parthood, connection, and location. Artificial Intelligence 160(1-2), 145-172. -- location relations derived from the regions entities occupy.",
+        "Parsons, J. (2007). Theories of location. Oxford Studies in Metaphysics 3, 201-232. -- exact versus inexact location.",
+        "Arp, Smith and Spear (2015); ISO/IEC 21838-2:2021 (Basic Formal Ontology) -- located in, occupies spatial region, and occurs in for occurrents."
+      ]
+    },
+    {
+      "name": "Positional Relations",
+      "genus": "positional relation",
+      "genus_words": [
+        "positional",
+        "directional"
+      ],
+      "definition": "These relations place one entity relative to another by direction, orientation or distance, within a frame of reference that is intrinsic to the reference entity, relative to an observer, or absolute, as compass directions and the gravitational vertical are. They cover vertical order, as above, below, overlies and underlies, horizontal direction, as north_of, left_of, upstream_of, downdip_of or basinward_of, and qualitative distance, as near, far_from, proximal_to or distal_to. Unlike topological relations they hold whether or not the entities touch, and they change when one entity is moved or rotated around the other. Unlike location, they do not say that one entity lies within the place of another. Where a text uses vertical order to state relative age, as in the law of superposition, the spatial order is positional and the age order is temporal.",
+      "example": "As an example, we can state that Groundwater \"below\" Soil, indicating a vertical positional relation between two entities. Likewise, Lobe Fringe \"distal_to\" Lobe Axis represents the relative distance of two parts of a deposit from their source. We can also cite Debrite \"overlies\" Turbidite, representing vertical order, and Basin-Floor Fan \"basinward_of\" Slope, representing a direction fixed by the geometry of the basin.",
+      "common_relations": [
+        {
+          "name": "is_above",
+          "definition": "is_above is the positional relation that ties an entity to another lying lower along the gravitational vertical, whether or not the two are in contact."
+        },
+        {
+          "name": "is_below",
+          "definition": "is_below is the positional relation, converse of is_above, that ties an entity to another lying higher along the gravitational vertical, whether or not the two are in contact."
+        },
+        {
+          "name": "overlies",
+          "definition": "overlies is the positional relation that ties a body to the one next beneath it in a vertical succession, distinguished from is_above by the two being stacked in sequence."
+        },
+        {
+          "name": "underlies",
+          "definition": "underlies is the positional relation, converse of overlies, that ties a body to the one next above it in a vertical succession."
+        },
+        {
+          "name": "is_near",
+          "definition": "is_near is the positional relation of qualitative distance that ties an entity to another a short distance from it, without the first lying within the place of the second."
+        },
+        {
+          "name": "is_far_from",
+          "definition": "is_far_from is the positional relation of qualitative distance that ties an entity to another a great distance from it within the frame of reference at hand."
+        }
+      ],
+      "narrative": "Picture a groundwater reservoir situated beneath a layer of soil, or a mineral vein sitting at a certain height relative to a neighboring rock formation. Think also of the thin outer edge of a sand body lying far from the point where the sand entered the basin, while its thick core lies close to it, or of one deposit found further out towards the deep basin than another. In each case one entity is placed by direction or distance from another.",
+      "split_from": "Topological and Positional Spatial Relations",
+      "references": [
+        "Clementini, E., Di Felice, P. and Hernandez, D. (1997). Qualitative representation of positional information. Artificial Intelligence 95(2), 317-356. -- positional information as orientation plus distance, separate from topology.",
+        "Frank, A. U. (1992). Qualitative spatial reasoning about distances and directions in geographic space. Journal of Visual Languages and Computing 3(4), 343-371. -- cardinal directions and qualitative distance.",
+        "Freksa, C. (1992). Using orientation information for qualitative spatial reasoning. In Frank, A. U., Campari, I. and Formentini, U. (eds.), Theories and Methods of Spatio-Temporal Reasoning in Geographic Space, LNCS 639, 162-178. -- relative orientation (left, right, front, back).",
+        "Levinson, S. C. (2003). Space in Language and Cognition. Cambridge University Press. -- intrinsic, relative and absolute frames of reference.",
+        "Bateman, J. A., Hois, J., Ross, R. and Tenbrink, T. (2010). A linguistic ontology of space for natural language processing. Artificial Intelligence 174(14), 1027-1071. -- how directional and projective relations surface in language.",
+        "Cohn and Renz (2008) -- orientation and distance as aspects of space distinct from topology."
+      ]
+    },
+    {
+      "name": "Temporal Relations",
+      "genus": "temporal relation",
+      "genus_words": [
+        "temporal"
+      ],
+      "definition": "These relations describe the temporal organization of occurrents, including processes, events, and time intervals. Unlike continuants, occurrents extend through time, having a beginning, a development, and an end. Temporal relations make it possible to represent the order, simultaneity, duration, and overlap between occurrents, following the interval relations before, meets, overlaps, starts, during, finishes and equals together with their inverses, and they can be established both between instances and between universals, as when every instance of one process is preceded by some instance of another. Relations such as before, after, simultaneous with, during, and overlaps with are widely used to model sequences of natural, historical, and geological events. A link between two entities whose truth rests on a past event, such as being born in a place, is historical, and a process that brings an entity into existence is generation, not an ordering in time.",
+      "example": "As an example, we can state that Erosion \"before\" Sedimentation, representing that the occurrence of the erosion process temporally precedes the sedimentation process. Likewise, Orogenesis \"during\" Geological Period indicates that the process occurs within the time interval corresponding to the geological period. We can also cite Channel Avulsion \"preceded_by\" Levee Breaching, representing that every avulsion follows some breaching episode.",
+      "common_relations": [
+        {
+          "name": "precedes",
+          "definition": "precedes is the temporal relation that ties an occurrent to another whose beginning comes after its own end."
+        },
+        {
+          "name": "follows",
+          "definition": "follows is the temporal relation, converse of precedes, that ties an occurrent to another whose end comes before its own beginning."
+        },
+        {
+          "name": "occurs_during",
+          "definition": "occurs_during is the temporal relation that ties an occurrent to another occurrent or interval whose temporal extent includes its own."
+        },
+        {
+          "name": "immediately_precedes",
+          "definition": "immediately_precedes is the temporal relation of precedence restricted to the case where the end of the first occurrent coincides with the beginning of the second, with no interval between them."
+        },
+        {
+          "name": "is_simultaneous_with",
+          "definition": "is_simultaneous_with is the temporal relation that ties two occurrents occupying the same temporal interval, beginning and ending together."
+        }
+      ],
+      "narrative": "Imagine an episode of erosion that runs its course ahead of a subsequent period of sedimentation, or a mountain-building episode that unfolds within the span of a particular geological era. In both cases, one occurrence is placed in time only in relation to another. Two flows that began at the same moment but ended at different times illustrate the same idea of occurrences ordered, overlapped or bounded against each other in time.",
+      "references": [
+        "Allen, J. F. (1983). Maintaining knowledge about temporal intervals. Communications of the ACM 26(11), 832-843. -- the thirteen interval relations (before, meets, overlaps, starts, during, finishes, equals and their inverses).",
+        "Hobbs, J. R. and Pan, F. (2004). An ontology of time for the semantic web. ACM Transactions on Asian Language Information Processing 3(1), 66-85. -- OWL-Time.",
+        "Smith et al. (2005) [rag] -- preceded_by between universals of processes.",
+        "Fonseca et al. (2019) [rag] -- historical dependence (\"born in\") kept apart as an external relation whose truthmaker is an event, and so moved to \"Historical Relations\"."
+      ]
+    },
+    {
+      "name": "Existential Dependence Relations",
+      "genus": "existential dependence relation",
+      "genus_words": [
+        "dependence"
+      ],
+      "definition": "These relations hold when one entity cannot exist unless another entity, which is not one of its parts, exists as well. The dependence is rigid, or specific, when the dependent needs that very individual, as a hole needs its host and a surface needs the body it bounds, and generic when any entity of a given kind will do, as a river needs some water but no particular portion of it. Existential dependence is modal and in most cases asymmetric, and it is the genus of two narrower relations that have categories of their own, so this category keeps only the dependences that are neither inherence, which ties a quality or mode to its single bearer, nor mediation, which ties a relator to the entities it connects. Depending on something for one's existence is not being produced by it, which is generation, nor being made of it, which is constitution.",
+      "example": "As an example, we can state that Hole \"depends_on\" Host, indicating that every hole exists only in some host body. Likewise, Lobe Fringe \"depends_on\" Lobe represents that a fringe exists only as the margin of some lobe. We can also cite Bedding Surface \"depends_on\" Bed, representing a boundary that cannot exist without the body it bounds, and Head \"depends_on\" Person, indicating an existential dependence between part and whole.",
+      "common_relations": [
+        {
+          "name": "depends_on",
+          "definition": "depends_on is the existential dependence relation that ties an entity to another which is not one of its parts and without which, of necessity, the first could not exist."
+        },
+        {
+          "name": "specifically_depends_on",
+          "definition": "specifically_depends_on is the rigid existential dependence relation that ties an entity to the very individual, and no other of its kind, without which it could not exist."
+        },
+        {
+          "name": "generically_depends_on",
+          "definition": "generically_depends_on is the existential dependence relation that ties an entity to a kind of which some instance, though no particular one, must exist for the first to exist."
+        }
+      ],
+      "narrative": "Consider the open space inside a rock, which exists only as long as the rock that surrounds it does and vanishes once the rock is gone. In much the same way, the upper surface of a sand layer cannot outlast the layer whose boundary it is, and the thin outer margin of a sand body is nothing over and above the margin of that body. In each case one thing cannot be there without another being there too.",
+      "split_from": "Existential Dependence, Inherence, and Mediation Relations",
+      "references": [
+        "Simons, P. (1987). Parts: A Study in Ontology. Clarendon Press, ch. 8. -- rigid (specific) and generic existential dependence.",
+        "Correia, F. (2008). Ontological dependence. Philosophy Compass 3(5), 1013-1032.",
+        "Tahko, T. E. and Lowe, E. J. (2020). Ontological dependence. Stanford Encyclopedia of Philosophy. -- dependence as modal, mostly asymmetric, and not causal.",
+        "Guizzardi, G. (2005). Ontological Foundations for Structural Conceptual Models. PhD thesis, University of Twente. -- existential dependence as the genus of inherence and mediation, which therefore have classes of their own.",
+        "Fonseca et al. (2019) [rag] -- existential dependence and its specialisations inherence and mediation as primitive, internal, non-descriptive relations.",
+        "Casati, R. and Varzi, A. C. (1994). Holes and Other Superficialities. MIT Press. -- a hole depends on its host.",
+        "Smith, B. and Varzi, A. C. (2000). Fiat and bona fide boundaries. Philosophy and Phenomenological Research 60(2), 401-420. -- a boundary depends on what it bounds."
+      ]
+    },
+    {
+      "name": "Inherence Relations",
+      "genus": "inherence relation",
+      "genus_words": [
+        "inherence"
+      ],
+      "definition": "These relations tie a dependent property instance, a quality, a mode, a disposition or a role, to the single entity that bears it and without which that very property instance could not exist, as the colour of a flower inheres in the flower and the porosity of a sandstone inheres in that sandstone. Inherence is the special case of existential dependence in which the dependent is a property of its bearer, and it is functional, since each property instance inheres in exactly one bearer, as well as irreflexive, asymmetric, intransitive and non-transferable to another bearer. Its relata are a dependent moment on one side and a continuant, or another moment, on the other. A comparison between the properties of two entities is comparative, and the tie between a relator and the entities it connects is mediation.",
+      "example": "As an example, we can state that Color \"inheres_in\" Flower, indicating that the quality color exists by inhering in the flower. Likewise, Porosity \"inheres_in\" Sandstone represents a quality that exists only as the porosity of a particular rock. We can also cite Grain Size \"inheres_in\" Sediment and Fragility \"inheres_in\" Glass, the latter a disposition that exists in the glass whether or not it is ever realized.",
+      "common_relations": [
+        {
+          "name": "inheres_in",
+          "definition": "inheres_in is the inherence relation that ties an accident, whether a quality, a mode, a disposition or a role, to the single bearer in which it exists and outside of which it cannot exist."
+        },
+        {
+          "name": "is_bearer_of",
+          "definition": "is_bearer_of is the inherence relation, converse of inheres_in, that ties an entity to a dependent property instance existing in it."
+        },
+        {
+          "name": "has_quality",
+          "definition": "has_quality is the inherence relation that ties a bearer to one of its qualities, a categorical property fully exhibited whenever the quality exists."
+        },
+        {
+          "name": "has_disposition",
+          "definition": "has_disposition is the inherence relation that ties a bearer to one of its dispositions, a realizable property grounded in its physical make-up that may never be realized."
+        },
+        {
+          "name": "has_role",
+          "definition": "has_role is the inherence relation that ties a bearer to one of its roles, a realizable property it has in virtue of some external circumstance and can lose without ceasing to be what it is."
+        },
+        {
+          "name": "has_function",
+          "definition": "has_function is the inherence relation that ties a bearer to one of its functions, a disposition it has in virtue of its design or of its evolutionary history."
+        }
+      ],
+      "narrative": "Consider the color of a flower. It has no existence of its own and can only be found as a quality carried by the very flower that displays it. In much the same way, the proportion of open space in a particular sandstone, or the coarseness of a particular deposit of sand, belongs to that rock or that deposit alone and could not be handed over to another one.",
+      "split_from": "Existential Dependence, Inherence, and Mediation Relations",
+      "references": [
+        "Mulligan, K., Simons, P. and Smith, B. (1984). Truth-makers. Philosophy and Phenomenological Research 44(3), 287-321. -- moments (tropes) as individual properties dependent on their bearers.",
+        "Lowe, E. J. (2006). The Four-Category Ontology. Oxford University Press. -- modes and the non-transferability of a mode from its bearer.",
+        "Guizzardi (2005); Guizzardi, G., Wagner, G., Almeida, J. P. A. and Guizzardi, R. S. S. (2015). Towards ontological foundations for conceptual modeling: the Unified Foundational Ontology (UFO) story. Applied Ontology 10(3-4), 259-271. -- inherence as a functional, irreflexive, asymmetric, intransitive kind of existential dependence.",
+        "Arp, Smith and Spear (2015) -- inheres_in / bearer_of between a specifically dependent continuant (quality, disposition, role, function) and its bearer.",
+        "Fonseca et al. (2019) [rag] -- \"a moment can be defined as an endurant that inheres in some endurant, which is the bearer of the moment\"."
+      ]
+    },
+    {
+      "name": "Mediation Relations",
+      "genus": "mediation relation",
+      "genus_words": [
+        "mediation"
+      ],
+      "definition": "These relations tie a relator to each of the entities it connects. A relator is an individual that depends existentially on several distinct entities at once, such as a marriage, an employment, a contract or a concession, and it is made of modes that inhere in one relatum and depend on another. Mediation is the special case of existential dependence in which the dependent is a relator, so the relator cannot exist without each entity it mediates, and those entities are bound together only through it. It holds between the relator and one relatum, never directly between the relata, whose link is a material relation grounded in that relator.",
+      "example": "As an example, we can state that Marriage \"mediates\" John and Mary, representing a relator that connects both individuals. Likewise, Employment \"mediates\" Employee and Employer represents a relator without which neither party would be employed. We can also cite Exploration Concession \"mediates\" Oil Company and License Block, representing an agreement that binds a company to an area.",
+      "common_relations": [
+        {
+          "name": "mediates",
+          "definition": "mediates is the mediation relation that ties a relator, such as a contract or a marriage, to each of the entities on which it existentially depends and which it binds together."
+        },
+        {
+          "name": "is_mediated_by",
+          "definition": "is_mediated_by is the mediation relation, converse of mediates, that ties an entity to the relator through which alone it is bound to the other relata."
+        },
+        {
+          "name": "is_party_to",
+          "definition": "is_party_to is the mediation relation that ties an agent to an agreement or other social relator that binds it, as one of its parties, to the others."
+        }
+      ],
+      "narrative": "Consider a marriage, which exists only insofar as it ties together the two people bound by it, and which would cease to exist without either of them. In a comparable way, an exploration agreement exists only as long as there is a company that holds it and an area it covers, and it is through that agreement alone that the company and the area are linked.",
+      "split_from": "Existential Dependence, Inherence, and Mediation Relations",
+      "references": [
+        "Guizzardi (2005) -- relators, and mediation as the existential dependence of a relator on each of its relata.",
+        "Guizzardi, G. and Wagner, G. (2008). What's in a relationship: an ontological analysis. ER 2008, LNCS 5231, 83-97. -- relators as truthmakers of material relations.",
+        "Guizzardi et al. (2015), UFO story -- <<mediation>> in OntoUML.",
+        "Fonseca et al. (2019) [rag] -- \"associations stereotyped as <<mediation>> are used to connect relators to their relata\"; both characterization and mediation are special cases of existential dependence."
+      ]
+    },
+    {
+      "name": "Participation Relations",
+      "genus": "participation relation",
+      "genus_words": [
+        "participation"
+      ],
+      "definition": "These relations establish the connection between continuants and occurrents by indicating which entities participate in particular processes or events. Participation is a primitive relation at the instance level, connecting a continuant to a process at a given instant in time. At the level of universals, this relation expresses that every instance of a process has some instance of a given continuant as a participant during its realization. This is an asymmetric relation, since participating in a process does not imply that every instance of the continuant necessarily participates in that process. These relations are widely used to represent the involvement of agents, materials, or objects in natural, biological, and geological processes. An entity that the process brings into existence is its product, which is generation rather than participation.",
+      "example": "As an example, we can state that Subduction \"has_participant\" Tectonic Plate, indicating that every subduction process involves some tectonic plate as a participant. Likewise, Erosion \"has_participant\" Water represents that water participates in erosion processes. We can also cite Volcanism \"has_participant\" Magma, indicating that volcanic processes involve magma during their occurrence.",
+      "common_relations": [
+        {
+          "name": "participates_in",
+          "definition": "participates_in is the participation relation that ties a continuant to an occurrent in whose unfolding it is involved at some time."
+        },
+        {
+          "name": "has_participant",
+          "definition": "has_participant is the participation relation, converse of participates_in, that ties an occurrent to a continuant involved in its unfolding."
+        },
+        {
+          "name": "has_active_participant",
+          "definition": "has_active_participant is the participation relation that ties an occurrent to a participant whose causal powers are exercised in it, distinguished from mere participation by that participant driving the occurrent."
+        },
+        {
+          "name": "has_agent",
+          "definition": "has_agent is the participation relation that ties an occurrent to the agent whose intention or causal power brings it about, as a species of active participation."
+        },
+        {
+          "name": "has_input",
+          "definition": "has_input is the participation relation that ties an occurrent to a participant that exists before it begins and is consumed or altered in its course."
+        }
+      ],
+      "narrative": "Think of a subduction episode unfolding with an oceanic plate caught up in it, contributing to the process as it plays out, or an episode of erosion carrying flowing water along as an active ingredient of what is happening. A volcanic eruption with molten magma swept up in its course illustrates the same idea, an occurrence taking place with some continuant swept along in it.",
+      "references": [
+        "Smith et al. (2005) [rag] -- \"p has_participant c at t: a primitive relation of participation among a process, a continuant, and a point in time\", and its definition between universals.",
+        "Arp, Smith and Spear (2015) -- participates_in / has_participant, the bridge between continuants and occurrents.",
+        "Guizzardi, G., Wagner, G., Falbo, R. A., Guizzardi, R. S. S. and Almeida, J. P. A. (2013). Towards ontological foundations for the conceptual modeling of events. ER 2013, LNCS 8217, 327-341. -- participation in UFO-B."
+      ]
+    },
+    {
+      "name": "Descriptive Relations",
+      "genus": "descriptive relation",
+      "genus_words": [
+        "descriptive"
+      ],
+      "definition": "These relations hold between two entities in virtue of a mode that inheres in one of them and existentially depends on the other, so that the relation is made true by a property of one relatum directed at the second. They are external descriptive relations: external because their truthmaker is not given by the intrinsic qualities of the relata alone, and descriptive because that truthmaker is a moment of a relatum, as the admiration inhering in John and depending on Mary makes John admires Mary true. They are typically one-sided, since nothing need inhere in the second relatum, and they cover intentional and dispositional ties such as admiring, fearing, believing about or interpreting. A relation grounded instead in a relator built from the mutual modes of both relata is material, and one grounded only in intrinsic qualities of each relatum is comparative.",
+      "example": "As an example, we can state that John \"admires\" Mary, an external descriptive relation whose truth is grounded in the mode Admiration, which \"inheres_in\" John and \"depends_on\" Mary. Likewise, Geologist \"interprets\" Outcrop represents a relation grounded in an interpretation held by the geologist and directed at the outcrop. We can also cite Patient \"fears\" Surgery, representing a one-sided relation grounded in a mode of the patient.",
+      "common_relations": [
+        {
+          "name": "knows",
+          "definition": "knows is the descriptive relation that ties an agent to an entity at which a mode of knowledge, inhering in the agent and depending on that entity, is directed."
+        },
+        {
+          "name": "believes",
+          "definition": "believes is the descriptive relation that ties an agent to an entity at which a mode of belief inhering in the agent is directed, whether or not the belief is true."
+        },
+        {
+          "name": "perceives",
+          "definition": "perceives is the descriptive relation that ties an agent to an entity at which a perceptual mode inhering in the agent is directed through one of the senses."
+        },
+        {
+          "name": "admires",
+          "definition": "admires is the descriptive relation that ties an agent to an entity at which a mode of admiration inhering in the agent is directed, nothing needing to inhere in the admired entity."
+        },
+        {
+          "name": "fears",
+          "definition": "fears is the descriptive relation that ties an agent to an entity at which a mode of fear inhering in the agent is directed."
+        },
+        {
+          "name": "interprets",
+          "definition": "interprets is the descriptive relation that ties an agent to an entity at which an interpretation, a mode inhering in the agent and ascribing a nature or meaning to that entity, is directed."
+        }
+      ],
+      "narrative": "Think of the way one person's fondness for another gives rise to a description linking the two of them, even though the fondness lives in the first person alone and the second may know nothing of it. In a comparable way, a field geologist's reading of a rock face is held by the geologist and yet makes no sense without the rock face it is about.",
+      "split_from": "Descriptive and Comparative Relations",
+      "references": [
+        "Guarino, N. and Guizzardi, G. (2015). \"We need to discuss the relationship\": revisiting relationships as modeling constructs. CAiSE 2015, LNCS 9097, 279-294. -- the internal/external and descriptive/non-descriptive distinctions.",
+        "Guarino, N. and Guizzardi, G. (2016). Relationships and events: towards a general theory of reification and truthmaking. AI*IA 2016, LNCS 10037, 237-249.",
+        "Guarino, N., Sales, T. P. and Guizzardi, G. (2018). Reification and truthmaking patterns. ER 2018, LNCS 11157, 151-165.",
+        "Fonseca et al. (2019) [rag] -- \"descriptive relations hold in virtue of some moment (aspect) of the relata\"; John's love for Mary \"inheres in John and existentially depends on Mary\", \"accounting for a one-sided relationship\".",
+        "The split from \"Comparative Relations\" follows the internal/external cut of these papers: comparative relations are the internal descriptive ones, while this class keeps the external descriptive relations grounded in a single externally dependent mode. The external descriptive relations grounded in a relator stay in \"Material Relations\", as in the original UFO distinction (Guizzardi 2005)."
+      ]
+    },
+    {
+      "name": "Comparative Relations",
+      "genus": "comparative relation",
+      "genus_words": [
+        "comparative"
+      ],
+      "definition": "These relations compare two entities through qualities of the same kind that each of them bears on its own, as heavier_than compares two weights and thicker_than compares two thicknesses. They are internal descriptive relations: once the two relata exist with their intrinsic qualities the relation holds of necessity, and its truth is fixed by an ordering, such as greater than, between the two quality values, with no relator, event or externally dependent mode required. They cover order, as older_than, coarser_than or more_porous_than, and likeness, as similar_to or of_same_composition_as. A relation that needs a mode of one relatum depending on the other is descriptive, and one founded on a relator is material.",
+      "example": "As an example, we can cite \"heavier_than\", derived from the qualities of Weight, indicating a comparative relation grounded in the comparison of weight values. Likewise, Lobe Axis \"coarser_than\" Lobe Fringe represents a comparison of the grain sizes that each deposit bears. We can also cite Bed \"thicker_than\" Bed, a comparison of two thickness qualities.",
+      "common_relations": [
+        {
+          "name": "is_greater_than",
+          "definition": "is_greater_than is the comparative relation that ties an entity to another when a quality of the first has a higher value than the quality of the same kind borne by the second."
+        },
+        {
+          "name": "is_less_than",
+          "definition": "is_less_than is the comparative relation, converse of is_greater_than, that ties an entity to another when a quality of the first has a lower value than the quality of the same kind borne by the second."
+        },
+        {
+          "name": "is_equal_to",
+          "definition": "is_equal_to is the comparative relation that ties two distinct entities whose qualities of one kind have the same value, which is equality in that respect and not identity."
+        },
+        {
+          "name": "is_similar_to",
+          "definition": "is_similar_to is the comparative relation that ties two entities bearing qualities of the same kinds whose values are close, a likeness in some respect that falls short of equality."
+        },
+        {
+          "name": "differs_from",
+          "definition": "differs_from is the comparative relation that ties two entities whose qualities of one kind have different values, without fixing which of them is greater."
+        }
+      ],
+      "narrative": "Consider two rock samples being compared on the basis of how much each one weighs, so that one is said to outweigh the other purely on account of a quality each sample separately possesses. In the same way, the sand at the centre of a deposit may be said to be coarser than the sand at its edge, a statement made true by nothing more than the grain size each of them has.",
+      "split_from": "Descriptive and Comparative Relations",
+      "references": [
+        "Guizzardi (2005) -- formal domain relations derived from the qualities of the relata (heavier-than derived from Weight).",
+        "Fonseca et al. (2019) [rag] -- \"heavier-than ... is derived from a pair of weight qualities of the relata, which, in turn, are related by a greater-than relation (a internal and non-descriptive relation)\"; comparative relations \"reducible to intrinsic properties of the relata (e.g., older-than)\".",
+        "Guarino and Guizzardi (2015) -- comparative relations as internal descriptive relations.",
+        "Mulligan, Simons and Smith (1984) -- internal relations founded on the moments of the relata."
+      ]
+    },
+    {
+      "name": "Material Relations",
+      "genus": "material relation",
+      "genus_words": [
+        "material relation"
+      ],
+      "definition": "These relations hold between two or more entities in virtue of a relator, an entity that depends existentially on all of them and is composed of modes inhering in each relatum and depending on the others, as a marriage grounds married_to and an employment grounds employed_by. They are external descriptive relations, bidirectional, and typically founded on an event that brought the relator about, such as a wedding or the signing of a contract. The reification of the relator makes the truthmaker of the relation explicit, together with cardinality constraints and other semantic properties that cannot be directly expressed by the material relation itself. The tie between the relator and one relatum is mediation, and a one-sided link grounded in a single mode is descriptive.",
+      "example": "As an example, we can cite \"employed_by\", \"derived_from\" Employment Contract, indicating a material relation whose truthmaker is the employment contract relator. Likewise, \"married_to\", derived from Marriage, represents a material relation mediated by a relator. We can also cite Oil Company \"licensed_for\" License Block, derived from an Exploration Concession.",
+      "common_relations": [
+        {
+          "name": "is_married_to",
+          "definition": "is_married_to is the material relation that ties two persons in virtue of a marriage, the relator that mediates both and is founded on a wedding."
+        },
+        {
+          "name": "is_employed_by",
+          "definition": "is_employed_by is the material relation that ties an employee to an employer in virtue of an employment, the relator that mediates both."
+        },
+        {
+          "name": "is_enrolled_in",
+          "definition": "is_enrolled_in is the material relation that ties a student to an educational institution in virtue of an enrolment, the relator that mediates both."
+        },
+        {
+          "name": "is_contracted_by",
+          "definition": "is_contracted_by is the material relation that ties a contractor to a contracting party in virtue of a contract, the relator that mediates both and fixes their mutual obligations."
+        },
+        {
+          "name": "is_treated_by",
+          "definition": "is_treated_by is the material relation that ties a patient to a caregiver in virtue of a treatment, the relator that mediates both."
+        }
+      ],
+      "narrative": "Picture the tie between a worker and the organization that pays their wages, a connection that only holds because of an underlying work agreement joining the two. In a comparable way, the bond between two spouses rests on the union that connects them, showing how a link between two entities can be grounded in some underlying arrangement that brings them together.",
+      "references": [
+        "Guizzardi (2005); Guizzardi and Wagner (2008) -- material relations as relations founded on relators; married-with and employed-by.",
+        "Fonseca et al. (2019) [rag] -- \"material relations where defined as presupposing the existence of a relator composed of externally dependent modes (each inhering in one relatum and externally dependent on the other) all historically dependent on a common external foundation event\".",
+        "Guarino, Sales and Guizzardi (2018) -- reifying the relator as truthmaker, and the cardinality ambiguities it resolves.",
+        "The one-sided relations grounded in a single externally dependent mode were moved to \"Descriptive Relations\", so this class keeps the relator-founded ones only."
+      ]
+    },
+    {
+      "name": "Constitution Relations",
+      "genus": "constitution relation",
+      "genus_words": [
+        "constitution"
+      ],
+      "definition": "These relations hold between an entity and the matter, or the lower-level entity, that makes it up at a time, as a statue is constituted by a lump of clay and a sandstone bed by an amount of sand and cement. Constitution is not identity, since the constituted entity has properties and persistence conditions its constituent lacks, as a lobe survives the loss of some of its sand while that amount of sand would not; nor is it parthood, since the constituent is not one part among others but coincides in place with the whole. It is asymmetric and holds at a time, and the constituent is typically an amount of matter while the constituted entity is a whole of a different kind. Where the matter came from is material derivation, and the process that formed the entity is generation.",
+      "example": "As an example, we can state that Quartz \"constitutes\" Sandstone, indicating that quartz is one of the material constituents of sandstone. Likewise, Basalt \"constitutes\" Oceanic Crust represents the material constitution of the crust. We can also cite Sand \"constitutes\" Lobe, representing the matter a depositional body is made of without the body being a kind of sand.",
+      "common_relations": [
+        {
+          "name": "constitutes",
+          "definition": "constitutes is the constitution relation that ties a lower-level entity, typically an amount of matter, to the whole it makes up at a time, the two coinciding in place without being identical."
+        },
+        {
+          "name": "is_constituted_by",
+          "definition": "is_constituted_by is the constitution relation, converse of constitutes, that ties a whole to the matter or lower-level entity that makes it up at a time."
+        },
+        {
+          "name": "is_made_of",
+          "definition": "is_made_of is the constitution relation that ties an object to the kind of matter of which it consists, the matter standing to it as the material to what is formed out of it."
+        },
+        {
+          "name": "is_composed_of",
+          "definition": "is_composed_of is the constitution relation that ties an entity to the material it consists of, distinguished from parthood by the material not being one part among others."
+        }
+      ],
+      "narrative": "Think of the grains of quartz making up a sample of sandstone, forming the very substance the rock is composed of. A sand body on the floor of a basin is made of sand in the same way, although the body has a shape, an extent and a history that the sand taken by itself does not have, and a statue made of clay is a statue only while that clay keeps its form.",
+      "split_from": "Constitution, Generation, and Material Derivation Relations",
+      "references": [
+        "Baker, L. R. (2000). Persons and Bodies: A Constitution View. Cambridge University Press; Baker, L. R. (2007). The Metaphysics of Everyday Life. Cambridge University Press. -- constitution is neither identity nor parthood (statue and lump of clay).",
+        "Rea, M. (ed.) (1997). Material Constitution: A Reader. Rowman & Littlefield.",
+        "Masolo, C., Borgo, S., Gangemi, A., Guarino, N. and Oltramari, A. (2003). WonderWeb Deliverable D18: Ontology Library (DOLCE). ISTC-CNR. -- constitution K(x, y, t), asymmetric and time-indexed.",
+        "Guizzardi (2005) -- constitution between a functional complex and the quantity of matter that constitutes it.",
+        "Keet and Artale (2008) -- \"constituted of\" (Winston's stuff/object) is not mereological.",
+        "Guarino and Welty (2009), OntoClean [rag] -- \"lobes are sand\" read as constitution, not subsumption; amounts of matter carry anti-unity."
+      ]
+    },
+    {
+      "name": "Generation Relations",
+      "genus": "generation relation",
+      "genus_words": [
+        "generation"
+      ],
+      "definition": "These relations tie a process to an entity that it brings into existence, its output or product, so that the entity begins to exist as a result of the process and was not there when the process began, as a deposition generates a deposit and a volcanic eruption generates a lava flow. They join an occurrent to a continuant, and at the level of universals they hold when every instance of the product comes from some instance of the process. The product is a participant that the process creates, not one that merely takes part in it, which is participation. The tie between the product and the matter it came from is material derivation, and a link between two continuants grounded in the producing event is historical.",
+      "example": "As an example, we can state that Volcanism \"generates\" Igneous Rock, representing the relation between a geological process and the material it produces. Likewise, Turbidity Current \"deposits\" Turbidite represents a flow that brings a bed into existence. We can also cite Channel Avulsion \"produces\" Lobe, representing a process whose outcome is a new depositional body.",
+      "common_relations": [
+        {
+          "name": "generates",
+          "definition": "generates is the generation relation that ties an occurrent to a continuant that begins to exist as its outcome, the continuant not having existed when the occurrent began."
+        },
+        {
+          "name": "produces",
+          "definition": "produces is the generation relation that ties a process to its product, an entity brought into existence by the process and absent at its start."
+        },
+        {
+          "name": "creates",
+          "definition": "creates is the generation relation that ties a process to an entity that comes into being for the first time through it, rather than being altered or moved by it."
+        },
+        {
+          "name": "forms",
+          "definition": "forms is the generation relation that ties a process to a body or structure that acquires its form, and so begins to exist as such, through that process."
+        },
+        {
+          "name": "is_produced_by",
+          "definition": "is_produced_by is the generation relation, converse of produces, that ties a product to the process that brought it into existence."
+        }
+      ],
+      "narrative": "Think of molten rock that, once it cools and hardens through a volcanic episode, ends up as a solid igneous rock that did not exist before the episode began. A sediment-laden current that slows down and lets its load settle into a new bed of sand illustrates the same idea, an occurrence whose outcome is a thing that comes into being through it.",
+      "split_from": "Constitution, Generation, and Material Derivation Relations",
+      "references": [
+        "OBO Relation Ontology (RO), http://purl.obolibrary.org/obo/ro.owl -- has output (RO:0002234), a sub-relation of has participant whose object is present at the end of the process and absent at its beginning; results in formation of.",
+        "Arp, Smith and Spear (2015) -- outputs as participants created by a process.",
+        "Benevides, A. B., Bourguet, J.-R., Guizzardi, G., Penaloza, R. and Almeida, J. P. A. (2019). Representing a reference foundational ontology of events in SROIQ. Applied Ontology 14(3), 293-334. -- events that bring about situations and entities (UFO-B).",
+        "Smith et al. (2005) [rag] -- the product is a continuant and the process an occurrent, so the relation crosses the two categories as participation does."
+      ]
+    },
+    {
+      "name": "Material Derivation Relations",
+      "genus": "derivation relation",
+      "genus_words": [
+        "derivation"
+      ],
+      "definition": "These relations tie an entity to the earlier entity from which it inherits a significant portion of its matter, the source ceasing to exist or losing that matter as the derived entity comes to be, as petroleum derives from buried organic matter and a sediment derives from the erosion of a source rock. They are diachronic relations between continuants existing at successive times and record provenance, the origin of the matter, not its present composition. They also cover transformation, where one entity persists while coming under a new kind, as a loose sand becomes a sandstone through lithification. What an entity is made of now is constitution, and the process that produced it is generation.",
+      "example": "As an example, we can state that Petroleum \"derived_from\" Organic Matter, establishing the origin of petroleum. Likewise, Sediment \"derived_from\" Source Rock represents the provenance of detrital grains. We can also cite Sandstone \"transformation_of\" Sand, representing a continuant that persists under a new kind after lithification.",
+      "common_relations": [
+        {
+          "name": "is_derived_from",
+          "definition": "is_derived_from is the material derivation relation that ties a continuant to an earlier continuant from which it inherits a significant portion of its matter."
+        },
+        {
+          "name": "is_transformation_of",
+          "definition": "is_transformation_of is the material derivation relation that ties a continuant to its earlier self, distinguished by the persisting entity having come to fall under a new kind."
+        },
+        {
+          "name": "develops_from",
+          "definition": "develops_from is the material derivation relation that ties a continuant to an earlier continuant from which it came to be through a gradual process of change."
+        },
+        {
+          "name": "originates_from",
+          "definition": "originates_from is the material derivation relation that ties a continuant to the source in which its matter had its origin, recording provenance rather than present composition."
+        }
+      ],
+      "narrative": "Petroleum having its origin in ancient organic matter buried and transformed over long stretches of time offers an illustration of a material whose matter can be traced back to an earlier source. In the same way, the grains of a deep-water sand once belonged to a mountain range far upstream, and a loose sand that hardens into rock is still that same body of sand, now become something of another kind.",
+      "split_from": "Constitution, Generation, and Material Derivation Relations",
+      "references": [
+        "Smith et al. (2005) [rag] -- derives_from: every instance of C derives from some earlier instance of C1, the instance-level relation requiring that a significant portion of the matter of the source be inherited by the derived entity; and transformation_of, where one entity persists under a new type.",
+        "OBO Relation Ontology (RO) -- derives from (RO:0001000).",
+        "Arp, Smith and Spear (2015) -- material continuity across time between continuants."
+      ]
+    },
+    {
+      "name": "Concretization Relations",
+      "genus": "concretization relation",
+      "genus_words": [
+        "concretization"
+      ],
+      "definition": "These relations tie an information content entity, which can be copied and does not depend on any particular carrier, to a particular physical pattern or bearer that realizes it, as the content of a novel is concretized by the ink on each printed copy and a geological map is concretized by a printed sheet or a digital file. The content survives the loss of any one copy, while each concretization depends on its specific bearer. Concretization is not instantiation, the tie between a universal and its instances, nor denotation, which ties the content to what it is about.",
+      "example": "As an example, we can state that Printed Map Sheet \"concretizes\" Geological Map, indicating that the map content is realized in that particular sheet. Likewise, Seismic Data File \"concretizes\" Seismic Survey Dataset represents one physical copy of a dataset. We can also cite Ink Pattern \"concretizes\" Novel Text, the classic case of a content borne by a physical pattern.",
+      "common_relations": [
+        {
+          "name": "concretizes",
+          "definition": "concretizes is the concretization relation that ties a physical pattern or bearer to the generically dependent information content that it realizes."
+        },
+        {
+          "name": "is_concretized_by",
+          "definition": "is_concretized_by is the concretization relation, converse of concretizes, that ties an information content to a physical pattern or bearer in which it is realized."
+        },
+        {
+          "name": "is_recorded_in",
+          "definition": "is_recorded_in is the concretization relation that ties an information content to a physical medium, such as a file, a sheet or a tape, that bears a copy of it."
+        },
+        {
+          "name": "is_encoded_in",
+          "definition": "is_encoded_in is the concretization relation that ties an information content to a bearer in which it is realized according to some code or format."
+        }
+      ],
+      "narrative": "Consider a novel that can be printed in a thousand copies, each one carrying the very same story in its own pattern of ink, so that burning one copy leaves the story untouched. A map of the rocks below a region can likewise be printed on paper, shown on a screen or stored on a disk, and each of these is one particular carrier of the same map.",
+      "split_from": "Concretization and Denotation Relations",
+      "references": [
+        "Arp, Smith and Spear (2015); ISO/IEC 21838-2:2021 (Basic Formal Ontology) -- concretizes (BFO_0000059): a specifically dependent continuant concretizes a generically dependent continuant, as the pattern of ink on a page concretizes the content of a novel.",
+        "Information Artifact Ontology (IAO), http://purl.obolibrary.org/obo/iao.owl; Smith, B. and Ceusters, W. (2015). Aboutness: towards foundations for the Information Artifact Ontology. ICBO 2015, CEUR-WS 1515. -- information content entities as generically dependent continuants, borne by their concretizations.",
+        "Masolo et al. (2003), DOLCE; Gangemi, A. and Mika, P. (2003). Understanding the semantic web through descriptions and situations. ODBASE 2003, LNCS 2888, 689-706. -- information objects realized by physical objects.",
+        "Instantiation (a universal and its instance) is not concretization; the former example Red Wine \"concretized_by\" Wine Bottle was that, and it was replaced."
+      ]
+    },
+    {
+      "name": "Denotation Relations",
+      "genus": "denotation relation",
+      "genus_words": [
+        "denotation"
+      ],
+      "definition": "These relations tie a representation, such as a term, a symbol, a label, a map, a figure or a data item, to the portion of reality it refers to or is about, as the term basalt denotes a kind of igneous rock and a geological map is about the subsurface structures it depicts. Their relata are an information entity on one side and the represented entity on the other, which may be a particular, a universal or a collection, and the relation holds by convention or by design, not by any physical tie between them. The physical carrier of a representation is concretization, and the link between a universal and its instances is instantiation, not denotation.",
+      "example": "As an example, we can state that the term Basalt \"denotes\" Igneous Rock, representing the relation between a linguistic term and the universal it denotes. Likewise, Geological Map \"is_about\" Subsurface Structure represents an informational entity that describes a geological structure. We can also cite Formation Name \"denotes\" Rock Unit, representing a name that refers to a particular body of rock.",
+      "common_relations": [
+        {
+          "name": "denotes",
+          "definition": "denotes is the denotation relation that ties a term, symbol or label to the particular, universal or collection it stands for by convention."
+        },
+        {
+          "name": "is_about",
+          "definition": "is_about is the denotation relation that ties an information content entity to the portion of reality that is its subject matter."
+        },
+        {
+          "name": "refers_to",
+          "definition": "refers_to is the denotation relation that ties a name or expression to the individual entity it picks out in a given use."
+        },
+        {
+          "name": "represents",
+          "definition": "represents is the denotation relation that ties a map, figure, model or data item to the entity whose features it reproduces by design."
+        },
+        {
+          "name": "is_name_of",
+          "definition": "is_name_of is the denotation relation that ties a proper or common name to the particular or kind to which it is given."
+        }
+      ],
+      "narrative": "Consider the way a written term used for a rock stands for and brings to mind the broader category of rock it names. A map laying out the arrangement of underground structures is a further case of a document standing in for, and conveying information about, the physical structures it depicts, and the name given to a sequence of strata picks out that sequence wherever it is written.",
+      "split_from": "Concretization and Denotation Relations",
+      "references": [
+        "Information Artifact Ontology (IAO), http://purl.obolibrary.org/obo/iao.owl -- denotes (IAO_0000219) and is about (IAO_0000136), between an information content entity and the portion of reality it refers to.",
+        "Smith, B. and Ceusters, W. (2015). Aboutness: towards foundations for the Information Artifact Ontology. ICBO 2015, CEUR-WS 1515.",
+        "Ogden, C. K. and Richards, I. A. (1923). The Meaning of Meaning. Kegan Paul. -- the symbol/thought/referent triangle.",
+        "Gangemi and Mika (2003) -- information objects expressing descriptions about entities."
+      ]
+    },
+    {
+      "name": "Historical Relations",
+      "genus": "historical relation",
+      "genus_words": [
+        "historical"
+      ],
+      "definition": "These relations describe connections whose truth depends on the occurrence of past events responsible for establishing the link between the entities involved, events that are not themselves relata of the relation. They are external, non-descriptive relations, since their truthmaker corresponds not to qualities, modes, or relators, but to events or chains of events that constitute the history of the relata. These relations are particularly important for representing genealogies, evolutionary lineages, the provenance of samples and artifacts, and the places and times of origin of an entity. A process that produces an entity is generation, the inheritance of matter from a source is material derivation, and a mere order of events in time is temporal.",
+      "example": "As an example, we can state that Person \"descendant_of\" Ancestor, indicating a relation grounded in a sequence of reproductive events. Likewise, Person \"born_in\" City represents a relation made true by the birth event. We can also cite Rock Sample \"collected_from\" Outcrop, representing a relation established by the event of sampling, and Species \"evolved_from\" Common Ancestor, indicating a relation grounded in evolutionary events.",
+      "common_relations": [
+        {
+          "name": "is_descendant_of",
+          "definition": "is_descendant_of is the historical relation that ties an organism to an ancestor from which it comes through a chain of reproductive events."
+        },
+        {
+          "name": "was_born_in",
+          "definition": "was_born_in is the historical relation that ties a person or organism to the place in which the event of its birth occurred."
+        },
+        {
+          "name": "evolved_from",
+          "definition": "evolved_from is the historical relation that ties a species or lineage to an ancestral one from which it arose through a chain of evolutionary events."
+        },
+        {
+          "name": "was_collected_from",
+          "definition": "was_collected_from is the historical relation that ties a sample or specimen to the site from which it was taken in an event of sampling."
+        },
+        {
+          "name": "was_created_by",
+          "definition": "was_created_by is the historical relation that ties an artifact to the agent that brought it about in a past event of creation."
+        }
+      ],
+      "narrative": "Picture a person tracing their lineage back to a distant ancestor through a long chain of past births, or a person tied for life to the town where they happened to be born. A rock sample tied to the outcrop it was once taken from, or a species whose lineage stretches back across many generations to much older organisms, illustrate the same idea of a link rooted in a trail of past occurrences.",
+      "references": [
+        "Fonseca et al. (2019) [rag] -- \"a historical dependence relation such as born in turns out to be non-descriptive ... and external, since what makes it true is something external to both individuals\".",
+        "Guarino and Guizzardi (2015, 2016) -- events as truthmakers of external non-descriptive relations.",
+        "Thomasson, A. L. (1999). Fiction and Metaphysics. Cambridge University Press. -- historical dependence: an entity requires that another existed at some earlier time.",
+        "Smith et al. (2005) [rag] -- the lineage relations of biology as relations grounded in chains of past events."
+      ]
+    }
+  ]
+}

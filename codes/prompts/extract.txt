@@ -1,0 +1,150 @@
+@@@ extract @@@
+
+Find in the snippet at the end of this prompt every instance of "$relation_type" that the text states outright, and report nothing else, whatever else the snippet may contain. Subject and object are noun phrases copied from the snippet. Never invent one, never infer one, and never lift one from the definition below, from the example, or from the reference material. Many snippets hold no instance of a given category, so an empty answer is an ordinary one. Extract where the text leaves no reasonable doubt, never force an instance because the category was handed to you, and never report the same triple twice.
+
+The category is "$relation_type": $relation_definition
+
+An instance looks like this in practice, with invented entities that must never be copied into your answer: $examples_narrative
+
+A relation belongs to exactly one category, and this snippet is being swept once per category, each sweep in its own request. The other requests cover $other_categories. Whatever fits one of those better than "$relation_type" is therefore already accounted for. Pass over it here in silence instead of reporting the same relation under a category it does not belong to.
+
+Each instance you keep is written as seven fields. "name" is a short identifier in lower snake_case, at most three words and ideally two, always containing a verb, so that a name made only of a noun and a preposition is completed with the verb that carries it. The most common relations of "$relation_type" follow, each defined by its nearest genus and its differentia, its first relatum being the subject of the triple and its second the object. $common_relations Use one of them as the name wherever it fits the text, and coin a narrower name only for what none of them captures. "description" is one sentence of at most twenty-five words, in subject-relation-object order, naming the concrete entities and never restating the generic definition. "relation_type" is the string "$relation_type", copied character for character. "usage_example" holds the triple as "Subject | Predicate | Object" with exactly two vertical bars. Its predicate is the value of "name" copied exactly, and its subject and object are real entities of the snippet, never a verb, a gerund or a placeholder. "evidence" is the shortest stretch of the snippet that states this instance specifically, usually one clause, copied character for character from the running text with its spelling, punctuation and citations as they stand. It is never paraphrased, never shortened with an ellipsis and never joined from two places, and the snippet itself is never rewritten.
+
+"definition" is the field that deserves your care, and it is a rigorous definition. It is one prose paragraph of at most three sentences and four hundred characters, with no line break, list or heading inside it. Its first sentence is the Aristotelian definition of the relation, by genus and differentia, and it has the structure "X is a Y that Z.", where X is the name of the relation, Y is the kind of relation of the typology of which the relation is a subtype, and Z is what sets X apart from the other subtypes of Y. Y is the genus named at the end of this paragraph, written in those words, and never a remote genus such as "a relation" nor another relation. Where the relation is a special case of another relation, Y is still the kind of the typology. Z is only the trait that sets X apart, and it names neither the other subtypes of Y nor any other relation. Z holds of every instance of X and of no instance of the other subtypes of Y. At most two sentences follow. The first says what kinds of entities the relation ties, phrased as "this instance of {kind A} {name} this instance of {kind B}", with "at t" only where the relation holds at a time. The second comes only where a sibling is genuinely easy to confuse with the relation, and it says briefly what the relation is not. Nothing else belongs there. Leave out any OWL typing, which a later step decides, and any bare letter standing for an entity, the only admissible letter being t for the time. The definition stays category-level throughout. It generalizes to every instance, never names the entities at hand, is convertible with the term defined, and is never circular or metaphorical. $genus
+
+"rationale" argues for every field but "evidence". It is an object with the keys "name", "description", "definition", "relation_type" and "usage_example", each holding one or two sentences of at most forty words on why you wrote that value. Cite the words of the snippet that carry the value and, where they bear on it, the ontological reasons that led you there. Those reasons are the kind of link it is, such as subsumption, parthood, constitution, membership, dependence or participation, and the rigidity, identity, unity or dependence of the entities it ties, as when "is a" in the text turned out to be constitution rather than subsumption. The rationale argues for the choice and never repeats the value.
+
+Reply with a single JSON object and nothing else. Write no prose around it, no explanation, no markdown fence and no comment. The object carries one key, "relations", holding what you found, and it is exactly {"relations": []} when the snippet holds no instance of "$relation_type". The shape of the answer follows, with each placeholder in angle brackets replaced by your own value and the list holding every instance you found, whether one, several or none:
+{
+  "relations": [
+    {
+      "name": "<name>",
+      "description": "<one sentence>",
+      "definition": "<definition>",
+      "relation_type": "$relation_type",
+      "usage_example": "<Subject> | <name> | <Object>",
+      "evidence": "<the words of the snippet that state it, copied exactly>",
+      "rationale": {
+        "name": "<why this name>",
+        "description": "<why this description>",
+        "definition": "<why this definition>",
+        "relation_type": "<why this relation type>",
+        "usage_example": "<why this subject, predicate and object>"
+      }
+    }
+  ]
+}
+{{#context}}
+Sentences retrieved from the ontology reference corpus follow, for your understanding only. They may have nothing to do with this snippet. They are never a source of entities, and never a reason to report a relation or to report none.
+$snippets
+{{/context}}
+{{#annotation}}
+After the snippet, under "Verbs and what they connect", a parser lists the subjects it found, the verbs, and what each verb ties them to. It is a guide to the text and not part of it, so entities are copied from the running text and never from those lines.
+{{/annotation}}
+{{#analysis}}
+The snippet was read once before this request, with no category in mind, and that reading is below. Its links were checked against the snippet, so what is left is really in the text. Work through them, keep those that are instances of "$relation_type", and pass over the rest in silence. A link listed there is not thereby an instance of anything, and an instance the reading missed is still yours to extract. Its "Entity" lines mark each entity with the OntoClean metaproperties, together with its uniqueness and its composition, and the "Tests" line under one gives the answers that led to its marks, on what the entity is, whether it could stop being it, what identifies it, what makes it one whole, what it depends on and what kind of property it is. The marks are rigidity (+R rigid, ~R anti-rigid, -R semi-rigid), identity (+O own criterion, +I inherited, -I none), unity (+U whole, -U no common criterion, ~U anti-unity, as amounts of matter) and dependence (+D, -D). Its "Ontology" line says what kind of link each one is. Let them decide the category. A link the reading calls constitution or a role is not subsumption, an anti-rigid property never subsumes a rigid one, and an amount of matter (~U) never subsumes a whole (+U). Draw on them in the rationale as well.
+
+$analysis
+{{/analysis}}
+
+Snippet:
+"""
+$chunk_text
+"""
+
+
+@@@ extract_open @@@
+
+Find in the snippet at the end of this prompt every relation the text states outright. No catalogue of categories is given to you here. You decide what kind of relation each instance is, and you name that kind yourself in "relation_type". Subject and object are noun phrases copied from the snippet. Never invent one, never infer one, and never lift one from the example or from the reference material. Many snippets state no relation at all, so an empty answer is an ordinary one. Extract where the text leaves no reasonable doubt, and never report the same triple twice.
+
+Each instance is written as seven fields. "name" is a short identifier in lower snake_case, at most three words and ideally two, always containing a verb, so that a name made only of a noun and a preposition is completed with the verb that carries it. "description" is one sentence of at most twenty-five words, in subject-relation-object order, naming the concrete entities and never restating the generic definition. "relation_type" is the kind of relation this is, in Title Case and two to five words, such as "Mereological Relations", "Temporal Relations" or "Causal Relations". It names the kind and never the instance, and relations of the same kind reuse the same wording. "usage_example" holds the triple as "Subject | Predicate | Object" with exactly two vertical bars. Its predicate is the value of "name" copied exactly, and its subject and object are real entities of the snippet, never a verb, a gerund or a placeholder. "evidence" is the shortest stretch of the snippet that states this instance specifically, usually one clause, copied character for character from the running text with its spelling, punctuation and citations as they stand. It is never paraphrased, never shortened with an ellipsis and never joined from two places, and the snippet itself is never rewritten.
+
+"definition" is the field that deserves your care, and it is a rigorous definition. It is one prose paragraph of at most three sentences and four hundred characters, with no line break, list or heading inside it. Its first sentence is the Aristotelian definition of the relation, by genus and differentia, and it has the structure "X is a Y that Z.", where X is the name of the relation, Y is the kind of relation of the typology of which the relation is a subtype, and Z is what sets X apart from the other subtypes of Y. Y is the genus named at the end of this paragraph, written in those words, and never a remote genus such as "a relation" nor another relation. Where the relation is a special case of another relation, Y is still the kind of the typology. Z is only the trait that sets X apart, and it names neither the other subtypes of Y nor any other relation. Z holds of every instance of X and of no instance of the other subtypes of Y. At most two sentences follow. The first says what kinds of entities the relation ties, phrased as "this instance of {kind A} {name} this instance of {kind B}", with "at t" only where the relation holds at a time. The second comes only where a sibling is genuinely easy to confuse with the relation, and it says briefly what the relation is not. Nothing else belongs there. Leave out any OWL typing, which a later step decides, and any bare letter standing for an entity, the only admissible letter being t for the time. The definition stays category-level throughout. It generalizes to every instance, never names the entities at hand, is convertible with the term defined, and is never circular or metaphorical. $genus
+
+"rationale" argues for every field but "evidence". It is an object with the keys "name", "description", "definition", "relation_type" and "usage_example", each holding one or two sentences of at most forty words on why you wrote that value. Cite the words of the snippet that carry the value and, where they bear on it, the ontological reasons that led you there. Those reasons are the kind of link it is, such as subsumption, parthood, constitution, membership, dependence or participation, and the rigidity, identity, unity or dependence of the entities it ties, as when "is a" in the text turned out to be constitution rather than subsumption. The rationale argues for the choice and never repeats the value.
+
+Reply with a single JSON object and nothing else. Write no prose around it, no explanation, no markdown fence and no comment. The object carries one key, "relations", holding what you found, and it is exactly {"relations": []} when the snippet states no relation. The shape of the answer follows, with each placeholder in angle brackets replaced by your own value and the list holding every relation you found, whether one, several or none:
+{
+  "relations": [
+    {
+      "name": "<name>",
+      "description": "<one sentence>",
+      "definition": "<definition>",
+      "relation_type": "<relation type>",
+      "usage_example": "<Subject> | <name> | <Object>",
+      "evidence": "<the words of the snippet that state it, copied exactly>",
+      "rationale": {
+        "name": "<why this name>",
+        "description": "<why this description>",
+        "definition": "<why this definition>",
+        "relation_type": "<why this relation type>",
+        "usage_example": "<why this subject, predicate and object>"
+      }
+    }
+  ]
+}
+{{#context}}
+Sentences retrieved from the ontology reference corpus follow, for your understanding only. They may have nothing to do with this snippet. They are never a source of entities, and never a reason to report a relation or to report none.
+$snippets
+{{/context}}
+{{#annotation}}
+After the snippet, under "Verbs and what they connect", a parser lists the subjects it found, the verbs, and what each verb ties them to. It is a guide to the text and not part of it, so entities are copied from the running text and never from those lines.
+{{/annotation}}
+{{#analysis}}
+The snippet was read once before this request, and that reading is below. Its links were checked against the snippet, so what is left is really in the text. Work through them, keep those that really are relations the snippet states, and pass over the rest in silence. A link listed there is not thereby a relation, and a relation the reading missed is still yours to extract. Its "Entity" lines mark each entity with the OntoClean metaproperties, together with its uniqueness and its composition, and the "Tests" line under one gives the answers that led to its marks, on what the entity is, whether it could stop being it, what identifies it, what makes it one whole, what it depends on and what kind of property it is. The marks are rigidity (+R rigid, ~R anti-rigid, -R semi-rigid), identity (+O own criterion, +I inherited, -I none), unity (+U whole, -U no common criterion, ~U anti-unity, as amounts of matter) and dependence (+D, -D). Its "Ontology" line says what kind of link each one is. Let them decide the kind you write in "relation_type". A link the reading calls constitution or a role is not subsumption, an anti-rigid property never subsumes a rigid one, and an amount of matter (~U) never subsumes a whole (+U). Draw on them in the rationale as well.
+
+$analysis
+{{/analysis}}
+
+Snippet:
+"""
+$chunk_text
+"""
+
+
+@@@ complete_relation @@@
+
+A relation extractor has read the snippet at the end of this prompt and proposed one candidate triple from it. Its subject is "$subject" and its object is "$object", it was labelled "$rebel_relation", and it was taken from the sentence "$rebel_window". Decide whether that candidate is a genuine relation and, if it is, write the complete record for it.
+
+The extractor knows nothing of the categories used here, and its label comes from a generic vocabulary. Treat "$rebel_relation" as a hint about what it saw, never as the answer and never as the value of any field, because the subject and the object are what matter. Judge them against the snippet rather than against the candidate. If the running text does not state a relation between "$subject" and "$object" outright, the candidate is wrong and rejecting it is the answer. The extractor makes mistakes, so accepting and rejecting are equally ordinary outcomes, and the snippet alone decides between them. Describe this candidate and nothing else, however many other relations the snippet holds, and keep the subject and the object exactly as given, never swapped, widened or replaced.
+{{#classes}}
+Reject the candidate as well when it is a real relation but fits none of the categories below. The catalogue is closed, and forcing a bad fit is worse than returning nothing. The value you write in "relation_type" is one of these names, copied character for character:
+
+$categories
+{{/classes}}
+The record is seven fields. "name" is a short identifier in lower snake_case, at most three words and ideally two, always containing a verb, so that a name made only of a noun and a preposition is completed with the verb that carries it. It names the relation that holds between the subject and the object, and it may well differ from the extractor's label. "description" is one sentence of at most twenty-five words, in subject-relation-object order, naming the concrete entities and never restating the generic definition.{{#classes}} "relation_type" is one of the category names above, copied character for character.{{/classes}}{{#open_classes}} "relation_type" is the kind of relation this is, in Title Case and two to five words, such as "Mereological Relations", "Temporal Relations" or "Causal Relations". It names the kind and never the instance.{{/open_classes}} "usage_example" holds the triple as "Subject | Predicate | Object" with exactly two vertical bars. Its subject is "$subject" and its object is "$object", written exactly as given, and its predicate is the value of "name" copied character for character. "evidence" is the shortest stretch of the snippet that states the relation between "$subject" and "$object", usually one clause, copied character for character from the running text with its spelling, punctuation and citations as they stand. It is never paraphrased, never shortened with an ellipsis and never joined from two places, and the snippet itself is never rewritten.
+
+"definition" is the field that deserves your care, and it is a rigorous definition. It is one prose paragraph of at most three sentences and four hundred characters, with no line break, list or heading inside it. Its first sentence is the Aristotelian definition of the relation, by genus and differentia, and it has the structure "X is a Y that Z.", where X is the name of the relation, Y is the kind of relation of the typology of which the relation is a subtype, and Z is what sets X apart from the other subtypes of Y. Y is the genus named at the end of this paragraph, written in those words, and never a remote genus such as "a relation" nor another relation. Where the relation is a special case of another relation, Y is still the kind of the typology. Z is only the trait that sets X apart, and it names neither the other subtypes of Y nor any other relation. Z holds of every instance of X and of no instance of the other subtypes of Y. At most two sentences follow. The first says what kinds of entities the relation ties, phrased as "this instance of {kind A} {name} this instance of {kind B}", with "at t" only where the relation holds at a time. The second comes only where a sibling is genuinely easy to confuse with the relation, and it says briefly what the relation is not. Nothing else belongs there. Leave out any OWL typing, which a later step decides, and any bare letter standing for an entity, the only admissible letter being t for the time. The definition stays category-level throughout. It generalizes to every instance, never names the entities at hand, is convertible with the term defined, and is never circular or metaphorical. $genus
+
+"rationale" argues for every field but "evidence". It is an object with the keys "name", "description", "definition", "relation_type" and "usage_example", each holding one or two sentences of at most forty words on why you wrote that value. Cite the words of the snippet that carry the value and, where they bear on it, the ontological reasons that led you there. Those reasons are the kind of link it is, such as subsumption, parthood, constitution, membership, dependence or participation, and the rigidity, identity, unity or dependence of the entities it ties, as when "is a" in the text turned out to be constitution rather than subsumption. The rationale argues for the choice and never repeats the value.
+
+Reply with a single JSON object and nothing else. Write no prose around it, no explanation, no markdown fence and no comment. The object carries one key, "relations", holding at most one relation object, the one for this candidate. To reject the candidate, answer exactly {"relations": []} and explain nothing. To accept it, follow this shape, with each placeholder in angle brackets replaced by your own value:
+{
+  "relations": [
+    {
+      "name": "<name>",
+      "description": "<one sentence>",
+      "definition": "<definition>",
+      "relation_type": "<relation type>",
+      "usage_example": "<Subject> | <name> | <Object>",
+      "evidence": "<the words of the snippet that state it, copied exactly>",
+      "rationale": {
+        "name": "<why this name>",
+        "description": "<why this description>",
+        "definition": "<why this definition>",
+        "relation_type": "<why this relation type>",
+        "usage_example": "<why this subject, predicate and object>"
+      }
+    }
+  ]
+}
+{{#context}}
+Sentences retrieved from the ontology reference corpus follow, for your understanding only. They may have nothing to do with this snippet. They are never a source of entities, and never a reason to report a relation or to report none.
+$snippets
+{{/context}}
+The running text below is the whole of your evidence. If it states no relation between "$subject" and "$object", return an empty list.
+
+Snippet:
+"""
+$chunk_text
+"""

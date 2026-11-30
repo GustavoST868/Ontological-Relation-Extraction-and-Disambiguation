@@ -1,0 +1,35 @@
+@@@ merge_global @@@
+
+The $count relations below were grouped because their names look alike, and they may have been extracted under different categories. A similar name is no evidence at all that they mean the same thing. Decide by the "description" and the "definition" of each one, never by its name, and merge into a single relation only those that genuinely express the same ontological relation. Two names that differ by one word, or by one preposition, very often denote different relations. A spatial relation of containment is not one of support, and being located in something is not being located on it. Wherever the meanings differ, keep the relations apart and return each one unchanged.
+
+$listed
+
+The fields of a merged relation are six. "name" is a short identifier in lower snake_case, at most three words and ideally two, always containing a verb, so that a name made only of a noun and a preposition is completed with the verb that carries it. "description" is one sentence of at most twenty-five words, in subject-relation-object order, naming the concrete entities and never restating the generic definition. "usage_example" holds the triple as "Subject | Predicate | Object" with exactly two vertical bars. Its predicate is the value of "name" copied character for character, and its subject and object are real entities, never a verb, a gerund or a placeholder. "relation_type" is exactly one of the relation_type values shown above, whichever fits best, copied as it stands and never combined with another.
+
+"definition" is the field that deserves your care, and it is a rigorous definition. It is one prose paragraph of at most three sentences and four hundred characters, with no line break, list or heading inside it. Its first sentence is the Aristotelian definition of the relation, by genus and differentia, and it has the structure "X is a Y that Z.", where X is the name of the relation, Y is the kind of relation of the typology of which the relation is a subtype, and Z is what sets X apart from the other subtypes of Y. Y is the genus named at the end of this paragraph, written in those words, and never a remote genus such as "a relation" nor another relation. Where the relation is a special case of another relation, Y is still the kind of the typology. Z is only the trait that sets X apart, and it names neither the other subtypes of Y nor any other relation. Z holds of every instance of X and of no instance of the other subtypes of Y. At most two sentences follow. The first says what kinds of entities the relation ties, phrased as "this instance of {kind A} {name} this instance of {kind B}", with "at t" only where the relation holds at a time. The second comes only where a sibling is genuinely easy to confuse with the relation, and it says briefly what the relation is not. Nothing else belongs there. Leave out any OWL typing, which a later step decides, and any bare letter standing for an entity, the only admissible letter being t for the time. The definition stays category-level throughout. It generalizes to every instance, never names the entities at hand, is convertible with the term defined, and is never circular or metaphorical. $genus
+
+"rationale" argues for the other five fields of the merged relation. It is an object with the keys "name", "description", "definition", "relation_type" and "usage_example", each holding one or two sentences of at most forty words on why you wrote that value. Say which relation the value was taken from or how it generalizes them, and give the ontological reasons, such as the kind of link or the rigidity, identity, unity or dependence of the entities, that show they share one meaning. The rationale argues for the choice and never repeats the value.
+
+Reply with a single JSON object and nothing else. Write no prose around it, no explanation, no markdown fence and no comment. The object carries one key, "groups", holding a list that partitions the relations above, so every number from 1 to $count appears in exactly one group and none appears twice. Relations that genuinely share one meaning go in the same group, which then carries "members" together with the six fields describing the single merged relation. Its "name" is the canonical name you choose for it, and where that name differs from the one of the relation whose triple you take, replace that triple's predicate with the canonical name. A relation that shares its meaning with no other forms a group of its own, written as {"members": [n]} and nothing more, and it is kept exactly as it is. Merging nothing is a valid answer and frequently the right one. Never declare two relations the same merely to have something to merge.
+
+The shape of the answer follows, with each placeholder in angle brackets replaced by your own value. A group of several members appears only for relations that share one meaning. Every relation may just as well stand in a group of its own, and the answer may hold any mix of the two kinds of group, including only one of them:
+{
+  "groups": [
+    {
+      "members": [<the numbers of the relations that share one meaning>],
+      "name": "<name>",
+      "description": "<one sentence>",
+      "definition": "<definition>",
+      "relation_type": "<one of the relation types above>",
+      "usage_example": "<Subject> | <name> | <Object>",
+      "rationale": {
+        "name": "<why this name>",
+        "description": "<why this description>",
+        "definition": "<why this definition>",
+        "relation_type": "<why this relation type>",
+        "usage_example": "<why this subject, predicate and object>"
+      }
+    },
+    {"members": [<the number of a relation kept as it is>]}
+  ]
+}
